@@ -28,7 +28,7 @@ export function ThemeToggle() {
       </button>
       {/* Easter egg: hold the logo for the hidden Aurora theme (Aurora.tsx); this button is on every page */}
       <AuroraUnlock />
-      {/* New Year theme, 25 December to 5 January every year (NewYear.tsx) */}
+      {/* New Year theme, 20 December to 5 January every year (NewYear.tsx) */}
       <NewYearSeason />
     </>
   );

@@ -145,13 +145,27 @@ export default buildConfig({
   // The first administrator comes from ADMIN_EMAIL and ADMIN_PASSWORD (Vercel → Environment Variables),
   // never from the code: the repository is public. Created once, only while there are no users at all;
   // later changes to the password are made in the admin panel, and the variables can then be removed.
+  // Locked out (the site sends no e-mail, so "forgot password" cannot help): set ADMIN_PASSWORD to a new
+  // password and ADMIN_PASSWORD_RESET to 1, redeploy, sign in, then delete both variables. While the flag
+  // is set, every start of the server sets that password again and lifts the lock after failed sign-ins.
   onInit: async (payload) => {
-    const email = process.env.ADMIN_EMAIL;
+    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
     const password = process.env.ADMIN_PASSWORD;
     if (!email || !password) return;
     try {
       const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true });
-      if (totalDocs > 0) return;
+      if (totalDocs > 0) {
+        if (process.env.ADMIN_PASSWORD_RESET !== '1') return;
+        const { docs } = await payload.find({ collection: 'users', overrideAccess: true, limit: 1, where: { email: { equals: email } } });
+        if (!docs[0]) {
+          payload.logger.error(`ADMIN_PASSWORD_RESET: no user with the ADMIN_EMAIL address (${email})`);
+          return;
+        }
+        await payload.update({ collection: 'users', id: docs[0].id, overrideAccess: true, data: { password } });
+        await payload.unlock({ collection: 'users', overrideAccess: true, data: { email, password } });
+        payload.logger.warn(`Administrator password reset from ADMIN_PASSWORD for ${email}: delete ADMIN_PASSWORD_RESET now`);
+        return;
+      }
       await payload.create({ collection: 'users', overrideAccess: true, data: { email, password, name: 'Administrator', role: 'admin' } });
       payload.logger.info(`First administrator created: ${email}`);
     } catch (error) {

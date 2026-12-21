@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * New Year theme of the admin panel, every year from 25 December to 5 January on the editor's own clock:
+ * New Year theme of the admin panel, every year from 20 December to 5 January on the editor's own clock:
  * a winter-night welcome card with a garland of lights and the coming year, gentle snow on the dashboard,
  * and a greeting line. Nothing to switch on or off: it starts and ends by itself each year.
  *   NewYearSeason: marks <html data-kd-newyear> and draws the snow (mounted by ThemeToggle, on every page;
@@ -38,11 +38,11 @@ export function clientToday() {
   return new Date(Date.now() + previewOffset());
 }
 
-/** The year being welcomed, or null outside 25 December to 5 January */
+/** The year being welcomed, or null outside 20 December to 5 January */
 export function newYearOf(d: Date): number | null {
   const m = d.getMonth();
   const date = d.getDate();
-  if (m === 11 && date >= 25) return d.getFullYear() + 1;
+  if (m === 11 && date >= 20) return d.getFullYear() + 1;
   if (m === 0 && date <= 5) return d.getFullYear();
   return null;
 }
