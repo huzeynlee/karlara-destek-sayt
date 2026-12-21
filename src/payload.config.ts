@@ -156,12 +156,17 @@ export default buildConfig({
       const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true });
       if (totalDocs > 0) {
         if (process.env.ADMIN_PASSWORD_RESET !== '1') return;
-        const { docs } = await payload.find({ collection: 'users', overrideAccess: true, limit: 1, where: { email: { equals: email } } });
+        let { docs } = await payload.find({ collection: 'users', overrideAccess: true, limit: 1, where: { email: { equals: email } } });
+        // ADMIN_EMAIL may have been changed after the first administrator was created: then the reset takes
+        // the oldest administrator and gives it this address too, so the owner of the Vercel project gets back in.
         if (!docs[0]) {
-          payload.logger.error(`ADMIN_PASSWORD_RESET: no user with the ADMIN_EMAIL address (${email})`);
+          ({ docs } = await payload.find({ collection: 'users', overrideAccess: true, limit: 1, sort: 'createdAt', where: { role: { equals: 'admin' } } }));
+        }
+        if (!docs[0]) {
+          payload.logger.error('ADMIN_PASSWORD_RESET: no administrator found');
           return;
         }
-        await payload.update({ collection: 'users', id: docs[0].id, overrideAccess: true, data: { password } });
+        await payload.update({ collection: 'users', id: docs[0].id, overrideAccess: true, data: { email, password } });
         await payload.unlock({ collection: 'users', overrideAccess: true, data: { email, password } });
         payload.logger.warn(`Administrator password reset from ADMIN_PASSWORD for ${email}: delete ADMIN_PASSWORD_RESET now`);
         return;
