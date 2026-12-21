@@ -150,7 +150,7 @@ export default buildConfig({
   // is set, every start of the server sets that password again and lifts the lock after failed sign-ins.
   onInit: async (payload) => {
     const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const password = process.env.ADMIN_PASSWORD;
+    const password = process.env.ADMIN_PASSWORD?.trim(); // a space pasted into Vercel by mistake must not become part of it
     if (!email || !password) return;
     try {
       const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true });
