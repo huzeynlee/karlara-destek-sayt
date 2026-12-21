@@ -22,13 +22,17 @@ import { en } from '@payloadcms/translations/languages/en';
 import { ru } from '@payloadcms/translations/languages/ru';
 import sharp from 'sharp';
 import { Users } from './payload/collections/Users.ts';
+import { Avatars } from './payload/collections/Avatars.ts';
 import { Media } from './payload/collections/Media.ts';
 import { News } from './payload/collections/News.ts';
 import { Activities, Courses, Events, Faq, History, Partners, Platforms, Projects, Team } from './payload/collections/Content.ts';
 import { Submissions } from './payload/collections/Submissions.ts';
 import { Texts } from './payload/collections/Texts.ts';
 import { SiteGlobal } from './payload/globals/Site.ts';
-import { readableArrays } from './payload/fields.ts';
+import { editedByField, history, readableArrays } from './payload/fields.ts';
+
+/** Content with a version history (the last 30 saves, each with who saved it); News also has drafts */
+const withHistory = new Set(['projects', 'activities', 'courses', 'events', 'partners', 'platforms', 'faq', 'team', 'history', 'texts']);
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,9 +43,15 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     meta: { titleSuffix: ' · Karlara Dəstək', icons: [{ rel: 'icon', type: 'image/png', url: '/icon.png' }] },
-    // Light like the site; the brand colours and glass are in app/(payload)/custom.scss
-    theme: 'light',
+    // Light and dark: follows the device until someone picks one (top-bar switch, or the account page).
+    // The brand colours and glass for both are in app/(payload)/custom.scss
+    theme: 'all',
+    // The user's profile photo or default avatar in the top bar (no Gravatar: it sent e-mail hashes outside)
+    avatar: { Component: '/payload/components/Avatar#Avatar' },
     components: {
+      actions: ['/payload/components/ThemeToggle#ThemeToggle'],
+      // Large photos are made smaller in the browser before upload (Vercel refuses bodies over ~4.5 MB)
+      providers: ['/payload/components/ShrinkUploads#ShrinkUploads'],
       graphics: { Logo: '/payload/components/Brand#Logo', Icon: '/payload/components/Brand#Icon' },
       beforeDashboard: ['/payload/components/Welcome#Welcome'],
       beforeNavLinks: ['/payload/components/NavLinks#NavLinks'],
@@ -50,8 +60,10 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname), importMapFile: path.resolve(dirname, 'app/(payload)/admin/importMap.js') },
   },
   // Lists inside forms open collapsed and titled by their own text (payload/fields.ts readableArrays)
-  collections: [News, Projects, Activities, Courses, Events, Partners, Platforms, Faq, Media, Team, History, Texts, Submissions, Users].map((c) => ({ ...c, fields: readableArrays(c.fields) })),
-  globals: [SiteGlobal].map((g) => ({ ...g, fields: readableArrays(g.fields) })),
+  collections: [News, Projects, Activities, Courses, Events, Partners, Platforms, Faq, Media, Team, History, Texts, Submissions, Users, Avatars].map((c) =>
+    withHistory.has(c.slug) ? { ...c, versions: history, fields: readableArrays([...c.fields, editedByField]) } : { ...c, fields: readableArrays(c.fields) },
+  ),
+  globals: [SiteGlobal].map((g) => ({ ...g, versions: { max: 30 }, fields: readableArrays([...g.fields, editedByField]) })),
   editor: lexicalEditor(),
   // Not used by the site or the panel: one less door open (its routes are removed from app/(payload)/api)
   graphQL: { disable: true },
@@ -71,6 +83,9 @@ export default buildConfig({
           confirmDuplication: 'Dublikatı təsdiqlə',
           duplicateWithoutSaving: 'Saxlamadan dublikat yarat',
           successfullyDuplicated: '{{label}}: dublikat yaradıldı.',
+          restoreAsPublished: 'Dərc olunmuş versiya kimi bərpa et',
+          aboutToRestoreAsDraft: '{{label}} <1>{{title}}</1> qaralama kimi bərpa olunacaq. Əminsiniz?',
+          aboutToRestoreAsDraftCount: '{{count}} {{label}} qaralama kimi bərpa olunacaq.',
         },
         localization: {
           copyToLocale: 'Başqa dilə köçür',
@@ -87,7 +102,29 @@ export default buildConfig({
           localesNotSaved_one: 'Bu dil saxlanılmadı:',
           localesNotSaved_other: 'Bu dillər saxlanılmadı:',
         },
+        // The edit page's link to the site (admin.preview in each collection, payload/preview.ts), and
+        // clearer wording for drafts and the version history than Payload's own ("Hazırki Layihə",
+        // "Uğurla yayımlanmadı" for a successful unpublish, "nəşr" next to "dərc")
+        version: {
+          preview: 'Saytda bax',
+          currentDraft: 'Cari qaralama',
+          currentlyPublished: 'Hazırda dərc olunub',
+          currentPublishedVersion: 'Hazırkı dərc olunmuş versiya',
+          previouslyPublished: 'Əvvəl dərc olunub',
+          previouslyDraft: 'Əvvəl qaralama idi',
+          publishing: 'Dərc edilir…',
+          publishIn: '{{locale}} dilində dərc et',
+          publishAllLocales: 'Bütün dillərdə dərc et',
+          unpublished: 'Dərc olunmayıb',
+          unpublishIn: '{{locale}} dilində dərcdən çıxart',
+          unpublishedSuccessfully: 'Dərcdən çıxarıldı.',
+          restoreAsDraft: 'Qaralama kimi bərpa et',
+          compareVersions: 'Versiyaları müqayisə et',
+          draftHasPublishedVersion: 'Qaralama (dərc olunmuş versiyası var)',
+        },
       },
+      en: { version: { preview: 'View on site' } },
+      ru: { version: { preview: 'Открыть на сайте' } },
     },
   },
   localization: {
@@ -128,7 +165,7 @@ export default buildConfig({
       // The plugin adds its own media columns (prefix, _objectKey). Insert them even when Blob is off, so the
       // local schema, the migrations and the live database stay the same.
       alwaysInsertFields: true,
-      collections: { media: true },
+      collections: { media: true, avatars: true },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
   ],

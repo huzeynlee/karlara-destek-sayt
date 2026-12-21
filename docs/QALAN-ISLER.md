@@ -1,6 +1,6 @@
 # Karlara Dəstək saytı: qalan işlər
 
-Son yenilənmə: 20.12.2026. Bu fayl saytın təhvilindən əvvəl görüləcək işlərin siyahısıdır.
+Son yenilənmə: 21.12.2026 (axşam). Bu fayl saytın təhvilindən əvvəl görüləcək işlərin siyahısıdır.
 Evdə (orijinal `huzeynlee` hesabı ilə) Claude-dan kömək istəyəndə bu faylı ona göstərin.
 
 > **Claude üçün:** işə başlamazdan əvvəl bu faylı bütünlüklə oxu. "Bu gün əlavə olunanlar" nəyin harada olduğunu, "Seçim gələndə" bölməsi isə istifadəçi "X-i seçdik" deyəndə addım-addım nə ediləcəyini göstərir. İstifadəçiyə işi yenidən izah etdirmə. Ümumi qaydalar 5-ci bölmədədir.
@@ -50,7 +50,7 @@ Evdə (orijinal `huzeynlee` hesabı ilə) Claude-dan kömək istəyəndə bu fay
 ## 20.12.2026-da əlavə olunanlar
 
 - **Bölmənin adı "İdarə heyəti"** (EN "Board", RU "Правление"): saytda (`t.about.team`), admin paneldə və seed səhifəsində.
-- **Admin paneldə İdarə heyətinin fotosu:** üzvün "Foto" sahəsi (`Team.photo`, miqrasiya `20261220_124337_team_photo`). Saytda kvadrat kəsilir; kəsimi şəklin "Kəsim nöqtəsi" sahəsi dəyişir. Seed Heydər Rəhimlinin müvəqqəti fotosunu da köçürür. Ayrıca "qrup" sahəsi əlavə olunmadı: bölmənin hamısı idarə heyətidir.
+- **Admin paneldə İdarə heyətinin fotosu:** üzvün "Foto" sahəsi (`Team.photo`, miqrasiya `20261220_124337_team_photo`). Saytda 4:5 ölçüdə kəsilir (21.12.2026-dan); kəsimi şəklin "Kəsim nöqtəsi" sahəsi dəyişir. Seed Heydər Rəhimlinin müvəqqəti fotosunu da köçürür. Ayrıca "qrup" sahəsi əlavə olunmadı: bölmənin hamısı idarə heyətidir.
 - **Admin panelin dili** hər brauzerdə azərbaycancadır (`src/middleware.ts` → `panelRequest`); başqa dil Hesab bölməsindən seçilir və yadda qalır.
 - **Telefonda performans** (iPhone videosundakı FPS düşmələri):
   - menyu dairə ilə yox, yumşaq görünmə ilə açılır, sətirlər CSS animasiyası ilə qalxır;
@@ -63,17 +63,42 @@ Evdə (orijinal `huzeynlee` hesabı ilə) Claude-dan kömək istəyəndə bu fay
 - **Lokal iş, baza ilə:** `npm run db:local`, sonra Claude-un `karlara-dev-db` serveri (port 3101, build qovluğu `.next-dev`, `NEXT_DIST_DIR`), beləcə `npm run start` (3100) eyni vaxtda işləyə bilir. Lokal açarlar `.env.local`-dadır (gitə düşmür).
 - Videolar (`docs/*.mp4`) gitə düşmür; sifarişçiyə göndərilib.
 
+## 21.12.2026-da əlavə olunanlar
+
+- **İdarə heyəti bölməsinin yeni düzəni** (beş nümunədən "5" seçildi): tünd zolaq, barmaq izi fonu, başlıq ayrıca sətirdə. Geniş ekranda solda profil kartı (vəzifə, ad, iş sahəsi, oxlar və "02 / 08" sayğacı), sağda foto karuseli; kart ilə ortadakı foto eyni xətdən başlayır və eyni hündürlükdədir. Fotonun altında ad və vəzifə yazılır (ortadakı fotoda yox, çünki kart onu deyir; telefonda hamısında), karuselin altında hər şəxs üçün nöqtə. Mənbələr saytda göstərilmir (admin paneldə qalır). Kod: `src/components/people/TeamCarousel.tsx`, `CenterRow.tsx`, CSS `globals.css` → "Board section". Bütün nümunə kodu (`?duzen=`, "Ad Soyad" yer tutanları, seçilməyən düzənlər) silinib.
+- **"Karusel bu şəxsdən başlasın"** qeyd qutusu: admin panel → İdarə heyəti → üzv → sağ sütun (`Team.startHere`, miqrasiya `20261221_100949_team_start_here`). Karusel açılanda bu şəxs ortada olur, sıra dəyişmir. Kodda (bazasız versiya) Heydər Rəhimlidə qoyulub.
+  - **Canlı saytda bir dəfə əl ilə:** deploy-dan sonra admin paneldə Heydər Rəhimlini açın, bu qutunu işarələyin, yadda saxlayın. Seed mövcud siyahıya toxunmur.
+- **Admin paneldə qaranlıq rejim:** yuxarı zolaqdakı ay/günəş düyməsi (`src/payload/components/ThemeToggle.tsx`); seçim edilməyənə qədər panel cihazın rejiminə uyğun açılır, seçim yadda qalır (Hesab səhifəsində "Avtomatik" də var). Rənglər `src/app/(payload)/custom.scss`-də hər iki rejim üçün.
+- **Admin panel telefonda:** yuxarı zolaq ekrandan çıxmır (yolda yalnız cari səhifə), "Son dəyişdirildi" sətri sığır, bölmə tabları barmaqla sürüşür, cədvəllər öz kartında sürüşür, səhifə yana sürüşmür, panel kartları bir sütunda.
+
+- **Admin paneldə rahatlıq (8 dəyişiklik):**
+  1. Hər redaktə səhifəsində **"Saytda bax"** düyməsi: həmin xəbəri və ya səhifəni saytda, redaktə olunan dildə açır.
+  2. **Şəklin kəsim nöqtəsi** rəqəm yazmaqla yox, şəklin üstünə basmaqla seçilir (Şəkillər → şəkil → "Kəsim nöqtəsi"); yanında portret, kvadrat və geniş kəsimlərin görünüşü var. Payload-un şəkli kəsən redaktoru söndürüldü.
+  3. Ünvan (slug), sıra və vəziyyət formanın son tabına, **"Ətraflı"**ya köçdü (mənbələrlə birlikdə).
+  4. Panelin ana səhifəsində **"Son dəyişikliklər"** (son 6 element) və **"Tərcüməsi yarımçıq"** (EN və ya RU mətni boş olanlar, birbaşa həmin dildə açılır).
+  5. **Xəbər siyahısı:** kiçik şəkil sütunu, bölmə üzrə filtr düymələri, ən yeni xəbər yuxarıda, tarixsizlər sonda (saytdakı kimi). Bunun üçün gizli sıralama tarixi və miqrasiya `20261221_111835_news_sort_date` (köhnə yadda qalmış "Tarix" sıralamasını da təmizləyir).
+  6. **Müraciətlər:** siyahıda bir kliklə "Baxılıb", müraciətin yuxarısında "Cavab ver" (e-poçt, WhatsApp, zəng).
+  7. **Sayt yazıları:** bölmə üzrə filtr düymələri, "Saytda bax" yazının göründüyü səhifəni açır.
+  8. **Profil şəkli:** Hesab səhifəsində hər istifadəçi öz şəklini yükləyə və ya 5 avatardan birini seçə bilər (Okean, Barmaq izi, Orbit, Dağlar, Mozaika); yuxarı zolaqda görünür. Şəkillər gizlidir: yalnız sahibi və administrator görür. Miqrasiya `20261221_115050_user_avatars`; canlıda şəkillər Vercel Blob-a gedir.
+  9. **Qaralama və dərc vaxtı (xəbərlər):** "Qaralamayı yadda saxla" saytda dəyişiklik etmir, "Dəyişiklikləri dərc et" dərc edir. "Saytda bax" qaralamanı sarı zolaqlı qaralama görünüşündə açır. "Dərc vaxtı" gələcək vaxtdırsa, xəbər o vaxtdan (10 dəqiqəyə qədər gecikmə ilə) görünür.
+  10. **Versiya tarixçəsi:** bütün məzmunda (xəbər, layihə, fəaliyyət, kurs, tədbir, tərəfdaş, platforma, sual, idarə heyəti, tarixçə, sayt yazıları, sayt məlumatları) son 30 saxlanış qalır; "Versiyalar" tabından istənilən birinə qayıtmaq olur; "Son dəyişən" kimin saxladığını göstərir.
+  11. **Böyük fotolar** yükləmədən əvvəl brauzerdə 2400 px-ə kiçildilir (14.5 MB-lıq test fotosu 1.6 MB oldu) və düz döndərilir; əvvəl 4.5 MB-dan böyük fotolar Vercel-də ümumiyyətlə yüklənmirdi.
+  - Miqrasiya `20261221_120710_drafts_history` əl ilə düzəldilib (Payload-un yaratdığı SQL sırası səhv idi); boş bazada irəli və geri sınanıb. Bütün mövcud xəbərlər "dərc olunmuş" qalır.
+- **Əyləncəli toxunuşlar** (6 təklifin hamısı seçildi): günün vaxtına görə salam kartı, hər bölmənin öz rəngi, günün ipucu, yavaş hərəkət edən fon işığı, şirin boş siyahılar, toxunuşa cavab verən düymələr (`components/DayGreeting.tsx`, `Welcome.tsx`, `custom.scss` → "Fun touches").
+  - Deploy-da miqrasiyalar özü işləyir. Redaktorlardan biri sütunları özü dəyişibsə, yeni şəkil sütunu onda "Sütunlar" menyusundan açılır.
+
 ## Seçim gələndə nə edilməli
 
-### A. Rəhbərlik karuseli: edildi (20.12.2026), qalanlar
+### A. İdarə heyəti karuseli: edildi (20–21.12.2026), qalanlar
 
-Seçim: **7, mərkəzdəki kart önə çıxır**. Haqqımızda səhifəsində (`src/app/[locale]/haqqimizda/page.tsx`) köhnə kartların yerinə `TeamCarousel` (`src/components/people/TeamCarousel.tsx`) və `CenterRow` (`src/components/people/CenterRow.tsx`) durur. Geniş ekranda başlıq birinci kartın solunda, "Bizə qoşulun" sonuncunun sağındadır; ortadakı kart tam rənglidir, yan karta klik onu ortaya gətirir, oxların arasında sayğac var, siçanla sürükləmək olur. CSS: `globals.css`-də "Leadership carousel" bölməsi. Nümunə səhifəsi, `ScrollRow` və seçilməyən variantların CSS-i silinib.
+Seçim: 20.12-də **7, mərkəzdəki kart önə çıxır**; 21.12-də bölmə **düzən 5**-ə keçdi (yuxarıda "21.12.2026-da əlavə olunanlar"). Haqqımızda səhifəsində (`src/app/[locale]/haqqimizda/page.tsx`) `TeamCarousel` və `CenterRow` (`src/components/people/`). Yan fotoya klik onu ortaya gətirir, siçanla sürükləmək olur. CSS: `globals.css` → "Leadership carousel" və "Board section".
 
 Qalanlar:
 1. [ ] **Heydər Rəhimlinin vəzifəsini təsdiqləyin:** saytda "Sədr müavini", İctimai TV kadrında isə "Karlara Dəstək İctimai Birliyinin sədri" yazılıb.
 2. [ ] **Fotolar:** Heydər Rəhimlinin fotosu müvəqqətidir (AZƏRTAC müsahibəsindən, `public/media/rehberlik/heyder-rehimli-azertac.jpg`, kodda `src/content/site.ts` → `team[].photo`). Birliyin öz fotosu ilə əvəz edin. Kamran Abasovun fotosu yoxdur (baş hərflər görünür).
 3. [x] **Admin paneldə foto sahəsi** (20.12.2026): İdarə heyəti → üzv → "Foto". "Qrup" sahəsi lazım olmadı: bölmənin adı artıq "İdarə heyəti"dir.
-4. [ ] İdarə heyətinin üzvləri (ad, vəzifə, iş sahəsi, foto) gələndə əlavə edin: karusel 10+ nəfərə hazırdır.
+4. [ ] İdarə heyətinin üzvləri (ad, vəzifə, iş sahəsi, foto) gələndə admin paneldən əlavə edin: karusel 10+ nəfərə hazırdır. Hazırda 2 nəfər var, ona görə geniş ekranda karuselin sağı boş qalır; üzvlər əlavə olunanda dolacaq.
+5. [ ] Canlı saytda Heydər Rəhimlidə "Karusel bu şəxsdən başlasın" qutusunu işarələyin (yuxarıda).
 
 ### B. Kurslar
 - Real qruplar admin → Kurslar-a yazılır (tarix, qiymət, yer sayı, "Nə öyrənəcəksiniz" 3 mövzu).

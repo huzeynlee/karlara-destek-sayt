@@ -8,6 +8,7 @@ import { TeamCarousel } from '@/components/people/TeamCarousel';
 import { Timeline } from '@/components/home/Timeline';
 import { Parallax } from '@/components/motion/Parallax';
 import { RevealText } from '@/components/motion/RevealText';
+import { PrintField } from '@/components/motion/PrintField';
 import { Reveal } from '@/components/motion/Reveal';
 import { contentVariants, getMedia, getOrgHistory, getOrgHistoryIntro, getPartners, getSite, getSources, getTeam } from '@/lib/content';
 import { Stable } from '@/components/ui/Stable';
@@ -109,12 +110,16 @@ export default async function AboutPage({ params }: LocaleParams) {
         </div>
       </section>
 
-      <section aria-labelledby="team" className="section overflow-hidden border-t border-line">
+      <section aria-labelledby="team" data-tone="dark" className="ground-deep section relative isolate overflow-hidden">
+        <PrintField variant="band" className="absolute inset-0 -z-10 opacity-60" />
         <div className="wrap">
           <TeamCarousel
             title={t.about.team}
             headingId="team"
-            people={team.map((p) => ({ name: p.name, role: p.role, area: p.note, photo: p.photo?.src, focus: p.photo?.focus, sources: p.sources }))}
+            labels={{ prev: t.common.previous, next: t.common.next }}
+            people={team.map((p) => ({ name: p.name, role: p.role, area: p.note, photo: p.photo?.src, focus: p.photo?.focus }))}
+            // opens on the first person ticked "Karusel bu şəxsdən başlasın" in the admin panel; the order stays
+            startIndex={Math.max(0, team.findIndex((p) => p.startHere))}
           />
         </div>
       </section>

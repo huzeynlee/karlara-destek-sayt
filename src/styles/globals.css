@@ -1042,15 +1042,6 @@ button:hover > .kd-zoom-hint, button:focus-visible > .kd-zoom-hint { opacity: 1;
 /* the row's ends fade into the page, not cut */
 /* bottom padding (pb-14) leaves room for the glass shadow so it is not cut at the row edge */
 .kd-center-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-/* lg+: heading in the empty band left of the first card, a closing action right of the last (see CenterRow) */
-.kd-center-band--end { display: none; }
-@media (min-width: 1080px) {
-  .kd-center-band { position: absolute; top: 0; bottom: 4rem; width: calc(50% - 11rem); display: flex; align-items: center; transition: opacity 0.35s ease, visibility 0.35s; }
-  .kd-center-band--lead { left: 0; z-index: 0; }
-  .kd-center-band--end { right: 0; z-index: 20; justify-content: flex-end; }
-  .kd-center-band[data-off='true'] { opacity: 0; visibility: hidden; }
-}
-:root[data-motion='reduce'] .kd-center-band { transition: none; }
 /* the centred card is the one in focus: side cards show their photo quieter and invite a click */
 .kd-center-item .kd-person-photo { transition: filter 0.4s ease; }
 .kd-center-item .kd-person-photo img { transition: transform 0.6s var(--spring); }
@@ -1068,7 +1059,49 @@ button:hover > .kd-zoom-hint, button:focus-visible > .kd-zoom-hint { opacity: 1;
 .kd-initials { background: radial-gradient(120% 80% at 25% 10%, rgba(255, 255, 255, 0.28), transparent 55%), radial-gradient(90% 70% at 90% 100%, rgb(var(--c-electric) / 0.35), transparent 60%); }
 .kd-initials > span { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.38), 0 0 0 12px rgba(255, 255, 255, 0.06), 0 0 0 26px rgba(255, 255, 255, 0.035); text-shadow: 0 2px 12px rgba(10, 29, 61, 0.35); }
 :root:not([data-motion='reduce']) .kd-center-item[data-active] .kd-person-photo img { transform: scale(1.03); }
-.kd-center-item[data-active] .kd-panel { box-shadow: var(--glass-inner), 0 28px 56px -26px rgba(16, 43, 85, 0.45), 0 0 0 1px rgb(var(--c-ocean) / 0.18); }
 .kd-center-item { transform: scale(calc(1 - var(--d, 0) * 0.12)); opacity: calc(1 - var(--d, 0) * 0.45); transition: transform 0.15s linear, opacity 0.15s linear; }
 :root[data-motion='reduce'] .kd-center-item { transform: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .kd-center-item { transform: none; opacity: 1; } }
+/* Board section on /haqqimizda (TeamCarousel): dark band; on lg the profile panel and the centred photo share one top line and one height */
+.kd-board__row .kd-center-row { padding-top: 1.75rem; }
+/* the panel: dark glass of its own (not .kd-panel, whose light fills and fallbacks are for light grounds), a sky highlight along its top edge */
+.kd-board__panel { background: radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.14), transparent 60%), radial-gradient(90% 80% at 100% 100%, rgb(var(--c-electric) / 0.25), transparent 65%), rgba(255, 255, 255, 0.06); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 40px 80px -40px rgba(0, 0, 0, 0.6); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+/* phones draw glass without blur (see the coarse-pointer rule above); high contrast, readable mode and reduced transparency get a solid dark panel */
+@media (hover: none) and (pointer: coarse) { .kd-board__panel { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(var(--c-navy-950) / 0.55); } }
+@media (prefers-reduced-transparency: reduce) { .kd-board__panel { background: rgb(var(--c-navy-950)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+:root:is([data-contrast='high'], [data-readable='on']) .kd-board__panel { background: rgb(var(--c-navy-950)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kd-board__panel::before { content: ''; position: absolute; top: 0; left: 2rem; right: 2rem; height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--c-sky) / 0.75), transparent); pointer-events: none; }
+.kd-board__panel .border-line { border-color: rgba(255, 255, 255, 0.16); }
+.kd-board__count { color: rgba(255, 255, 255, 0.6); }
+.kd-board__count .text-navy { color: #fff; }
+/* every profile sits in one grid cell, so the panel keeps the longest one's height; the active one fades in */
+.kd-board__profile { opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.3s; }
+.kd-board__profile[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s ease 0.08s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, visibility 0s; }
+.kd-board__profile .text-ink-soft { color: rgba(255, 255, 255, 0.76); }
+:root[data-motion='reduce'] .kd-board__profile { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .kd-board__profile { transition: none; transform: none; } }
+/* photo tiles: a hairline light edge; the centred one has a thin white frame, the others only step back */
+.kd-board__tile { box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.65); transition: box-shadow 0.45s ease; }
+.kd-board__tile::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28); pointer-events: none; }
+.kd-center-item[data-active] .kd-board__tile { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 28px 56px -28px rgba(0, 0, 0, 0.7); }
+/* a faint light behind the centred photo */
+.kd-board__row::before { content: ''; position: absolute; left: 50%; top: 46%; z-index: -1; width: 26rem; height: 26rem; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--c-electric) / 0.28), transparent); pointer-events: none; }
+:root[data-readable='on'] .kd-board__row::before, :root[data-contrast='high'] .kd-board__row::before { display: none; }
+/* caption: dark fade at the photo's foot, short sky rule, name, role. From lg the centred photo drops it
+   (the panel beside it names the person); below lg the panel sits under the row, so every photo keeps it */
+.kd-board__cap { background: linear-gradient(to top, rgb(var(--c-navy-950) / 0.92), rgb(var(--c-navy-950) / 0.55) 45%, transparent); transition: opacity 0.35s ease; }
+.kd-board__cap-rule { background: rgb(var(--c-sky)); }
+.kd-board__cap-role { color: rgb(var(--c-sky) / 0.95); }
+.kd-center-item:not([data-active]) .kd-board__cap-rule { opacity: 0.5; }
+@media (min-width: 1080px) { .kd-center-item[data-active] .kd-board__cap { opacity: 0; } }
+:root[data-motion='reduce'] .kd-board__cap { transition: none; }
+:root[data-contrast='high'] .kd-board__cap { background: rgb(var(--c-navy-950)); }
+/* dots under the row: one per person, the active one lit */
+.kd-board__dot { background: rgba(255, 255, 255, 0.32); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s; }
+.kd-board__dots button:hover .kd-board__dot { background: rgba(255, 255, 255, 0.6); }
+.kd-board__dots button[aria-current] .kd-board__dot { background: rgb(var(--c-sky)); transform: scale(1.5); }
+.kd-board__dots button:focus-visible { outline: 2px solid rgb(var(--c-sky)); outline-offset: -6px; border-radius: 999px; }
+/* Draft view bar (components/layout/DraftBar): editors previewing unpublished news */
+.kd-draftbar { position: fixed; left: 50%; bottom: 16px; z-index: 80; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 12px 10px 18px; transform: translateX(-50%); border-radius: 999px; background: rgb(var(--c-navy-950)); box-shadow: 0 0 0 2px rgb(255 196 77), 0 16px 36px -16px rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.875rem; font-weight: 600; }
+.kd-draftbar a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 196 77); color: rgb(40 28 0); text-decoration: none; }
+.kd-draftbar a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

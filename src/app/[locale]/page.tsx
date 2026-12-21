@@ -29,8 +29,9 @@ export async function generateMetadata({ params }: LocaleParams) {
   });
 }
 
-// Rebuild daily so an event drops off the home page once its date has passed.
-export const revalidate = 86400;
+// Rebuilt every 10 minutes: a scheduled news item (News.publishAt) appears soon after its time, and an
+// event drops off once its date has passed. Admin changes still refresh the site at once.
+export const revalidate = 600;
 
 export default async function HomePage({ params }: LocaleParams) {
   const locale = await resolveLocale(params);

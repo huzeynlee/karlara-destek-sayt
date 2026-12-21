@@ -5,6 +5,9 @@ import { getNews } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 import { getT, resolveLocale, type LocaleParams } from '@/i18n/server';
 
+// Rebuilt every 10 minutes, so a scheduled news item (News.publishAt) appears soon after its time
+export const revalidate = 600;
+
 export async function generateMetadata({ params }: LocaleParams) {
   const locale = await resolveLocale(params);
   const t = getT();

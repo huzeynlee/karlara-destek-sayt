@@ -23,6 +23,9 @@ export async function generateStaticParams() {
   return (await getProjects(defaultLocale)).map((p) => ({ slug: p.slug }));
 }
 
+// Rebuilt every 10 minutes, so a scheduled news item (News.publishAt) appears soon after its time
+export const revalidate = 600;
+
 export async function generateMetadata({ params }: Params) {
   const locale = await resolveLocale(params);
   const p = await getProject(locale, (await params).slug);

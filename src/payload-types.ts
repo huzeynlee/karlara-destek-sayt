@@ -81,6 +81,7 @@ export interface Config {
     texts: Text;
     submissions: Submission;
     users: User;
+    avatars: Avatar;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -102,6 +103,7 @@ export interface Config {
     texts: TextsSelect<false> | TextsSelect<true>;
     submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    avatars: AvatarsSelect<false> | AvatarsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -153,16 +155,17 @@ export interface News {
   id: number;
   title: string;
   /**
-   * Leave empty to make it from the title. The address on the site: /xeberler/<slug>.
-   */
-  slug?: string | null;
-  /**
    * Leave empty when no source gives the date.
    */
   date?: string | null;
   category: 'layihe' | 'tedbir' | 'media' | 'emekdasliq' | 'taninma';
+  sortDate?: string | null;
   featured?: boolean | null;
-  status: 'verified' | 'needs-approval';
+  /**
+   * Empty: shows as soon as you press "Publish". Pick a future time and press "Publish": the item shows from then (within 10 minutes).
+   */
+  publishAt?: string | null;
+  editedBy?: string | null;
   excerpt: string;
   /**
    * Separate paragraphs with an empty line.
@@ -170,6 +173,11 @@ export interface News {
   body: string;
   cover?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
+  /**
+   * Leave empty to make it from the title. The address on the site: /xeberler/<slug>.
+   */
+  slug?: string | null;
+  status: 'verified' | 'needs-approval';
   /**
    * For example: dogma-jest-dili
    */
@@ -191,6 +199,7 @@ export interface News {
   origin?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -207,15 +216,14 @@ export interface Media {
    * Shown under large photos, e.g. "2nd Culture Festival, 4 June 2026".
    */
   context?: string | null;
-  /**
-   * For example "50% 30%": the part kept when the photo is cropped.
-   */
   focus?: string | null;
   source?: {
     label?: string | null;
     url?: string | null;
     accessed?: string | null;
   };
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -235,17 +243,8 @@ export interface Media {
 export interface Project {
   id: number;
   title: string;
-  /**
-   * Leave empty to make it from the title. The address on the site: /layiheler/<slug>.
-   */
-  slug?: string | null;
   projectStatus: 'davam edir' | 'başa çatıb' | 'iştirak';
   flagship?: boolean | null;
-  /**
-   * Smaller numbers come first.
-   */
-  order?: number | null;
-  status: 'verified' | 'needs-approval';
   subtitle: string;
   summary: string;
   /**
@@ -292,6 +291,15 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Leave empty to make it from the title. The address on the site: /layiheler/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  status: 'verified' | 'needs-approval';
   sources?:
     | {
         label: string;
@@ -303,6 +311,7 @@ export interface Project {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -313,15 +322,6 @@ export interface Project {
 export interface Activity {
   id: number;
   title: string;
-  /**
-   * Leave empty to make it from the title. The address on the site: /fealiyyetimiz/<slug>.
-   */
-  slug?: string | null;
-  /**
-   * Smaller numbers come first.
-   */
-  order?: number | null;
-  status: 'verified' | 'needs-approval';
   summary: string;
   cta: {
     label: string;
@@ -357,6 +357,15 @@ export interface Activity {
     | null;
   cover: number | Media;
   gallery?: (number | Media)[] | null;
+  /**
+   * Leave empty to make it from the title. The address on the site: /fealiyyetimiz/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  status: 'verified' | 'needs-approval';
   sources?:
     | {
         label: string;
@@ -368,6 +377,7 @@ export interface Activity {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -392,10 +402,6 @@ export interface Course {
   seatsLeft: number;
   level: 'beginner' | 'intermediate' | 'advanced';
   format: 'in-person' | 'online';
-  /**
-   * Leave empty to make it from the title. The address on the site: /dersler#/<slug>.
-   */
-  slug?: string | null;
   /**
    * For example "120 AZN / month".
    */
@@ -429,6 +435,11 @@ export interface Course {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Leave empty to make it from the title. The address on the site: /dersler#/<slug>.
+   */
+  slug?: string | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -443,13 +454,13 @@ export interface Event {
   title: string;
   date: string;
   newsSlug?: string | null;
+  place: string;
+  organizer: string;
+  text: string;
   /**
    * Leave empty to make it from the title. The address on the site: #/<slug>.
    */
   slug?: string | null;
-  place: string;
-  organizer: string;
-  text: string;
   sources?:
     | {
         label: string;
@@ -461,6 +472,7 @@ export interface Event {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -471,17 +483,8 @@ export interface Event {
 export interface Partner {
   id: number;
   name: string;
-  /**
-   * Leave empty to make it from the title. The address on the site: /terefdaslar#/<slug>.
-   */
-  slug?: string | null;
   group: 'sponsor' | 'education' | 'state' | 'sport' | 'ngo';
   onHome?: boolean | null;
-  /**
-   * Smaller numbers come first.
-   */
-  order?: number | null;
-  status: 'verified' | 'needs-approval';
   summary: string;
   /**
    * E.g. what a sponsor funded.
@@ -495,6 +498,15 @@ export interface Partner {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Leave empty to make it from the title. The address on the site: /terefdaslar#/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  status: 'verified' | 'needs-approval';
   sources?:
     | {
         label: string;
@@ -506,6 +518,7 @@ export interface Partner {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -516,16 +529,7 @@ export interface Partner {
 export interface Platform {
   id: number;
   name: string;
-  /**
-   * Leave empty to make it from the title. The address on the site: /layiheler#/<slug>.
-   */
-  slug?: string | null;
   theme: 'jestdili' | 'chevir' | 'jestplus';
-  /**
-   * Smaller numbers come first.
-   */
-  order?: number | null;
-  status: 'verified' | 'needs-approval';
   tagline: string;
   summary: string;
   relation: string;
@@ -551,6 +555,15 @@ export interface Platform {
     label?: string | null;
     url?: string | null;
   };
+  /**
+   * Leave empty to make it from the title. The address on the site: /layiheler#/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  status: 'verified' | 'needs-approval';
   sources?:
     | {
         label: string;
@@ -562,6 +575,7 @@ export interface Platform {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -574,11 +588,11 @@ export interface Platform {
 export interface Faq {
   id: number;
   q: string;
+  a: string;
   /**
    * Smaller numbers come first.
    */
   order?: number | null;
-  a: string;
   sources?:
     | {
         label: string;
@@ -590,6 +604,7 @@ export interface Faq {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -601,16 +616,20 @@ export interface Team {
   id: number;
   name: string;
   /**
+   * The About page carousel opens with this person in the middle. The order does not change. Tick one person; if several are ticked, the first in order is used.
+   */
+  startHere?: boolean | null;
+  role: string;
+  note?: string | null;
+  /**
+   * Portrait, cropped to 4:5 (slightly taller than wide) on the site. If the face is cut, open the image under "Images" and click the face in "Crop focus". When empty, the initials show.
+   */
+  photo?: (number | null) | Media;
+  /**
    * Smaller numbers come first.
    */
   order?: number | null;
   status: 'verified' | 'needs-approval';
-  role: string;
-  note?: string | null;
-  /**
-   * Portrait, cropped to a square on the site. Keep the face in the upper part; adjust the image's "Crop focus" if needed. When empty, the initials show.
-   */
-  photo?: (number | null) | Media;
   sources?:
     | {
         label: string;
@@ -622,6 +641,7 @@ export interface Team {
         id?: string | null;
       }[]
     | null;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -645,6 +665,7 @@ export interface History {
     url: string;
     accessed?: string | null;
   };
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -689,6 +710,7 @@ export interface Text {
    * Where the text is used (fixed).
    */
   key: string;
+  editedBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -722,6 +744,11 @@ export interface Submission {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Cropped to a square. JPG, PNG or WebP.
+   */
+  photo?: (number | null) | Avatar;
+  avatarStyle?: ('okean' | 'iz' | 'orbit' | 'dag' | 'mozaika') | null;
   role?: ('admin' | 'editor') | null;
   updatedAt: string;
   createdAt: string;
@@ -742,6 +769,37 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "avatars".
+ */
+export interface Avatar {
+  id: number;
+  owner?: (number | null) | User;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -822,6 +880,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'avatars';
+        value: number | Avatar;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -871,15 +933,18 @@ export interface PayloadMigration {
  */
 export interface NewsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
   date?: T;
   category?: T;
+  sortDate?: T;
   featured?: T;
-  status?: T;
+  publishAt?: T;
+  editedBy?: T;
   excerpt?: T;
   body?: T;
   cover?: T;
   gallery?: T;
+  slug?: T;
+  status?: T;
   relatedProject?: T;
   sources?:
     | T
@@ -892,6 +957,7 @@ export interface NewsSelect<T extends boolean = true> {
   origin?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -899,11 +965,8 @@ export interface NewsSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
   projectStatus?: T;
   flagship?: T;
-  order?: T;
-  status?: T;
   subtitle?: T;
   summary?: T;
   period?: T;
@@ -948,6 +1011,9 @@ export interface ProjectsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  slug?: T;
+  order?: T;
+  status?: T;
   sources?:
     | T
     | {
@@ -956,6 +1022,7 @@ export interface ProjectsSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -965,9 +1032,6 @@ export interface ProjectsSelect<T extends boolean = true> {
  */
 export interface ActivitiesSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
-  order?: T;
-  status?: T;
   summary?: T;
   cta?:
     | T
@@ -1002,6 +1066,9 @@ export interface ActivitiesSelect<T extends boolean = true> {
       };
   cover?: T;
   gallery?: T;
+  slug?: T;
+  order?: T;
+  status?: T;
   sources?:
     | T
     | {
@@ -1010,6 +1077,7 @@ export interface ActivitiesSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1025,7 +1093,6 @@ export interface CoursesSelect<T extends boolean = true> {
   seatsLeft?: T;
   level?: T;
   format?: T;
-  slug?: T;
   price?: T;
   place?: T;
   schedule?: T;
@@ -1038,6 +1105,8 @@ export interface CoursesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  slug?: T;
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1049,10 +1118,10 @@ export interface EventsSelect<T extends boolean = true> {
   title?: T;
   date?: T;
   newsSlug?: T;
-  slug?: T;
   place?: T;
   organizer?: T;
   text?: T;
+  slug?: T;
   sources?:
     | T
     | {
@@ -1061,6 +1130,7 @@ export interface EventsSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1070,11 +1140,8 @@ export interface EventsSelect<T extends boolean = true> {
  */
 export interface PartnersSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   group?: T;
   onHome?: T;
-  order?: T;
-  status?: T;
   summary?: T;
   short?: T;
   url?: T;
@@ -1085,6 +1152,9 @@ export interface PartnersSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  slug?: T;
+  order?: T;
+  status?: T;
   sources?:
     | T
     | {
@@ -1093,6 +1163,7 @@ export interface PartnersSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1102,10 +1173,7 @@ export interface PartnersSelect<T extends boolean = true> {
  */
 export interface PlatformsSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   theme?: T;
-  order?: T;
-  status?: T;
   tagline?: T;
   summary?: T;
   relation?: T;
@@ -1130,6 +1198,9 @@ export interface PlatformsSelect<T extends boolean = true> {
         label?: T;
         url?: T;
       };
+  slug?: T;
+  order?: T;
+  status?: T;
   sources?:
     | T
     | {
@@ -1138,6 +1209,7 @@ export interface PlatformsSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1147,8 +1219,8 @@ export interface PlatformsSelect<T extends boolean = true> {
  */
 export interface FaqSelect<T extends boolean = true> {
   q?: T;
-  order?: T;
   a?: T;
+  order?: T;
   sources?:
     | T
     | {
@@ -1157,6 +1229,7 @@ export interface FaqSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1176,6 +1249,8 @@ export interface MediaSelect<T extends boolean = true> {
         url?: T;
         accessed?: T;
       };
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1194,11 +1269,12 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface TeamSelect<T extends boolean = true> {
   name?: T;
-  order?: T;
-  status?: T;
+  startHere?: T;
   role?: T;
   note?: T;
   photo?: T;
+  order?: T;
+  status?: T;
   sources?:
     | T
     | {
@@ -1207,6 +1283,7 @@ export interface TeamSelect<T extends boolean = true> {
         accessed?: T;
         id?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1226,6 +1303,7 @@ export interface HistorySelect<T extends boolean = true> {
         url?: T;
         accessed?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1237,6 +1315,7 @@ export interface TextsSelect<T extends boolean = true> {
   text?: T;
   group?: T;
   key?: T;
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1266,6 +1345,8 @@ export interface SubmissionsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  photo?: T;
+  avatarStyle?: T;
   role?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1283,6 +1364,40 @@ export interface UsersSelect<T extends boolean = true> {
         id?: T;
         createdAt?: T;
         expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "avatars_select".
+ */
+export interface AvatarsSelect<T extends boolean = true> {
+  owner?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
       };
 }
 /**
@@ -1408,6 +1523,7 @@ export interface Site {
     note: string;
     allNews: string;
   };
+  editedBy?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1488,6 +1604,7 @@ export interface SiteSelect<T extends boolean = true> {
         note?: T;
         allNews?: T;
       };
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

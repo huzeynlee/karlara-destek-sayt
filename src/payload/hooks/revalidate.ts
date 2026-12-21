@@ -15,7 +15,9 @@ async function refresh(context: Record<string, unknown>) {
   }
 }
 
-export const revalidateAfterChange: CollectionAfterChangeHook = async ({ doc, req }) => {
+export const revalidateAfterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+  // A draft save does not change the site (news with drafts), unless it takes a published item down
+  if (doc?._status === 'draft' && previousDoc?._status !== 'published') return doc;
   await refresh(req.context);
   return doc;
 };

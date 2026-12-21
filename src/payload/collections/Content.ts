@@ -4,6 +4,7 @@
  */
 import type { CollectionConfig, Field } from 'payload';
 import { anyone, signedIn } from '../access.ts';
+import { previewAt, previewSlug } from '../preview.ts';
 import { dateLabel, dayField, lines, orderField, paragraphs, slugField, sourceGroup, sourcesField, statusField, t, text, textarea, translationStatus, withTabs } from '../fields.ts';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate.ts';
 
@@ -16,7 +17,7 @@ const image = (name: string, label: ReturnType<typeof t>, required = false): Fie
 export const Projects: CollectionConfig = {
   slug: 'projects',
   labels: { singular: t('Layihə', 'Project', 'Проект'), plural: t('Layihələr', 'Projects', 'Проекты') },
-  admin: { listSearchableFields: ['title', 'subtitle', 'summary'], group: content, useAsTitle: 'title', defaultColumns: ['title', 'period', 'projectStatus', 'flagship', 'order'] },
+  admin: { listSearchableFields: ['title', 'subtitle', 'summary'], group: content, useAsTitle: 'title', defaultColumns: ['title', 'period', 'projectStatus', 'flagship', 'order'], preview: previewSlug('/layiheler') },
   access,
   defaultSort: 'order',
   fields: withTabs([
@@ -81,7 +82,7 @@ export const Projects: CollectionConfig = {
 export const Activities: CollectionConfig = {
   slug: 'activities',
   labels: { singular: t('Fəaliyyət', 'Activity', 'Направление'), plural: t('Fəaliyyətlər', 'Activities', 'Направления') },
-  admin: { listSearchableFields: ['title', 'summary'], group: content, useAsTitle: 'title', defaultColumns: ['title', 'summary', 'order'] },
+  admin: { listSearchableFields: ['title', 'summary'], group: content, useAsTitle: 'title', defaultColumns: ['title', 'summary', 'order'], preview: previewSlug('/fealiyyetimiz') },
   access,
   defaultSort: 'order',
   fields: withTabs([
@@ -125,7 +126,7 @@ export const Activities: CollectionConfig = {
 export const Partners: CollectionConfig = {
   slug: 'partners',
   labels: { singular: t('Tərəfdaş', 'Partner', 'Партнёр'), plural: t('Tərəfdaşlar', 'Partners', 'Партнёры') },
-  admin: { listSearchableFields: ['name', 'summary', 'short'], group: content, useAsTitle: 'name', defaultColumns: ['name', 'group', 'onHome', 'order'] },
+  admin: { listSearchableFields: ['name', 'summary', 'short'], group: content, useAsTitle: 'name', defaultColumns: ['name', 'group', 'onHome', 'order'], preview: previewAt('/terefdaslar') },
   access,
   defaultSort: 'order',
   fields: withTabs([
@@ -171,7 +172,7 @@ export const Partners: CollectionConfig = {
 export const Platforms: CollectionConfig = {
   slug: 'platforms',
   labels: { singular: t('Platforma', 'Platform', 'Платформа'), plural: t('Platformalar', 'Platforms', 'Платформы') },
-  admin: { listSearchableFields: ['name', 'tagline', 'summary'], group: content, useAsTitle: 'name', defaultColumns: ['name', 'tagline', 'url', 'order'] },
+  admin: { listSearchableFields: ['name', 'tagline', 'summary'], group: content, useAsTitle: 'name', defaultColumns: ['name', 'tagline', 'url', 'order'], preview: previewAt((doc) => (doc.slug ? `/layiheler#pf-${doc.slug}` : '/layiheler')) },
   access,
   defaultSort: 'order',
   fields: withTabs([
@@ -226,7 +227,7 @@ export const Platforms: CollectionConfig = {
 export const Team: CollectionConfig = {
   slug: 'team',
   labels: { singular: t('Heyət üzvü', 'Board member', 'Член правления'), plural: t('İdarə heyəti', 'Board', 'Правление') },
-  admin: { listSearchableFields: ['name', 'role'], group: about, useAsTitle: 'name', defaultColumns: ['name', 'role', 'order'] },
+  admin: { listSearchableFields: ['name', 'role'], group: about, useAsTitle: 'name', defaultColumns: ['name', 'role', 'order'], preview: previewAt('/haqqimizda#team') },
   access,
   defaultSort: 'order',
   fields: withTabs([
@@ -238,13 +239,27 @@ export const Team: CollectionConfig = {
       ...image('photo', t('Foto', 'Photo', 'Фото')),
       admin: {
         description: t(
-          'Portret, saytda kvadrat kəsilir. Üz kadrın yuxarı hissəsində olsun; lazım olsa şəklin "Kəsim nöqtəsi" sahəsini dəyişin (məs. 50% 28%). Boş qalarsa ad-soyadın baş hərfləri görünür.',
-          'Portrait, cropped to a square on the site. Keep the face in the upper part; adjust the image\'s "Crop focus" if needed. When empty, the initials show.',
-          'Портрет, на сайте обрезается до квадрата. Лицо в верхней части; при необходимости измените «Точку кадрирования» изображения. Если пусто, показываются инициалы.',
+          'Portret, saytda 4:5 ölçüdə (eni hündürlüyündən az) kəsilir. Üz düz düşmürsə, "Şəkillər" bölməsində şəkli açın və "Kəsim nöqtəsi"ndə üzün üstünə basın. Boş qalarsa ad-soyadın baş hərfləri görünür.',
+          'Portrait, cropped to 4:5 (slightly taller than wide) on the site. If the face is cut, open the image under "Images" and click the face in "Crop focus". When empty, the initials show.',
+          'Портрет, на сайте обрезается в пропорции 4:5 (чуть выше, чем шире). Если лицо обрезано, откройте фото в разделе «Изображения» и нажмите на лицо в «Точке кадрирования». Если пусто, показываются инициалы.',
         ),
       },
     } as Field,
     orderField,
+    {
+      name: 'startHere',
+      type: 'checkbox',
+      defaultValue: false,
+      label: t('Karusel bu şəxsdən başlasın', 'Carousel opens on this person', 'Карусель открывается на этом человеке'),
+      admin: {
+        position: 'sidebar',
+        description: t(
+          'Haqqımızda səhifəsindəki karusel açılanda bu şəxs ortada olur. Sıra dəyişmir. Bir nəfəri seçin; bir neçəsi seçilsə, sırada birinci olan götürülür.',
+          'The About page carousel opens with this person in the middle. The order does not change. Tick one person; if several are ticked, the first in order is used.',
+          'Карусель на странице «О нас» открывается с этим человеком в центре. Порядок не меняется. Отметьте одного; если отмечено несколько, берётся первый по порядку.',
+        ),
+      },
+    } as Field,
     statusField,
     sourcesField,
   ], [{ label: t('Əsas', 'Main', 'Основное'), fields: ['role', 'note', 'photo'] }, { label: t('Mənbələr', 'Sources', 'Источники'), fields: ['sources'] }]),
@@ -254,7 +269,7 @@ export const Team: CollectionConfig = {
 export const History: CollectionConfig = {
   slug: 'history',
   labels: { singular: t('Tarixçə addımı', 'History step', 'Шаг истории'), plural: t('Tarixçə', 'History', 'История') },
-  admin: { group: about, useAsTitle: 'title', listSearchableFields: ['title', 'text'], defaultColumns: ['title', 'dateLabel', 'date'], description: t('Haqqımızda səhifəsindəki "Yolumuzdan anlar". Tarixə görə sıralanır.', 'The timeline on the About page, sorted by date.', 'Хронология на странице «О нас».') },
+  admin: { group: about, useAsTitle: 'title', listSearchableFields: ['title', 'text'], defaultColumns: ['title', 'dateLabel', 'date'], preview: previewAt('/haqqimizda'), description: t('Haqqımızda səhifəsindəki "Yolumuzdan anlar". Tarixə görə sıralanır.', 'The timeline on the About page, sorted by date.', 'Хронология на странице «О нас».') },
   access,
   defaultSort: 'date',
   fields: [
@@ -271,7 +286,7 @@ export const History: CollectionConfig = {
 export const Events: CollectionConfig = {
   slug: 'events',
   labels: { singular: t('Tədbir', 'Event', 'Событие'), plural: t('Tədbirlər', 'Events', 'События') },
-  admin: { listSearchableFields: ['title', 'place', 'organizer'], group: content, useAsTitle: 'title', defaultColumns: ['title', 'date', 'place'], description: t('Gələcək tədbirlər ana səhifədə görünür; keçmiş tədbirlər görünmür.', 'Upcoming events show on the home page.', 'Предстоящие события показываются на главной.') },
+  admin: { listSearchableFields: ['title', 'place', 'organizer'], group: content, useAsTitle: 'title', defaultColumns: ['title', 'date', 'place'], preview: previewAt('/'), description: t('Gələcək tədbirlər ana səhifədə görünür; keçmiş tədbirlər görünmür.', 'Upcoming events show on the home page.', 'Предстоящие события показываются на главной.') },
   access,
   defaultSort: '-date',
   fields: withTabs([
@@ -291,7 +306,7 @@ export const Events: CollectionConfig = {
 export const Faq: CollectionConfig = {
   slug: 'faq',
   labels: { singular: t('Sual', 'Question', 'Вопрос'), plural: t('Suallar', 'Questions', 'Вопросы') },
-  admin: { listSearchableFields: ['q', 'a'], group: content, useAsTitle: 'q', defaultColumns: ['q', 'a', 'order'], description: t('"Bizə qoşulun" səhifəsindəki suallar.', 'Questions on the "Get involved" page.', 'Вопросы на странице «Присоединиться».') },
+  admin: { listSearchableFields: ['q', 'a'], group: content, useAsTitle: 'q', defaultColumns: ['q', 'a', 'order'], preview: previewAt('/qosul'), description: t('"Bizə qoşulun" səhifəsindəki suallar.', 'Questions on the "Get involved" page.', 'Вопросы на странице «Присоединиться».') },
   access,
   defaultSort: 'order',
   fields: withTabs([
@@ -313,6 +328,7 @@ export const Courses: CollectionConfig = {
     group: content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'start', 'deadline', 'seatsLeft', 'price'],
+    preview: previewAt('/dersler#qruplar'),
     description: t(
       'Açıq qruplar Dərslər səhifəsində, ana səhifədə və İşarət dili səhifəsində görünür. Qeydiyyatın son günü keçəndə və ya yer qalmayanda qrup özü bağlanır.',
       'Open groups show on the Courses page, the home page and the Sign language page. A group closes by itself after its registration deadline or when no places are left.',

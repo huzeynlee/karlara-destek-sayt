@@ -98,6 +98,8 @@ export const en: Dictionary = {
     systemMotion: 'Reduced motion is turned on in your device settings.',
   },
   common: {
+    draftView: 'Draft view: unpublished changes are shown too.',
+    draftExit: 'Leave draft view',
     readMore: 'Read more',
     allNews: 'All news',
     back: 'Back',

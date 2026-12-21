@@ -184,7 +184,8 @@ async function seed(ctx: Ctx) {
     'news',
     (b) => b.news,
     (n, m) => ({
-      title: n.title, slug: n.slug, date: at(n.date), category: n.category, featured: n.featured ?? false, status: n.status,
+      // copied news are published at once (News has drafts)
+      _status: 'published', title: n.title, slug: n.slug, date: at(n.date), category: n.category, featured: n.featured ?? false, status: n.status,
       excerpt: n.excerpt, body: n.body.join('\n\n'), relatedProject: n.relatedProject, sources: n.sources, origin: n.origin, ...m,
     }),
     async (n) => {
@@ -266,7 +267,7 @@ async function seed(ctx: Ctx) {
     ctx,
     'team',
     (b) => b.team,
-    (p, m) => ({ name: p.name, role: p.role, note: p.note, status: p.status, sources: p.sources, ...m }),
+    (p, m) => ({ name: p.name, role: p.role, note: p.note, startHere: p.startHere ?? false, status: p.status, sources: p.sources, ...m }),
     async (p, i) => ({ photo: await mediaId(ctx, p.photo, (l) => built(l).team[i]?.photo) }),
   );
   await copyList(ctx, 'history', (b) => b.history, (h) => ({ title: h.title, text: h.text, date: at(h.date), dateLabel: h.dateLabel, source: src(h.source) }));

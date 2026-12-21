@@ -13,13 +13,16 @@ export const Submissions: CollectionConfig = {
     group: t('Müraciətlər', 'Submissions', 'Заявки'),
     useAsTitle: 'name',
     listSearchableFields: ['name', 'email', 'message'],
-    defaultColumns: ['name', 'kind', 'choice', 'handled', 'createdAt'],
+    defaultColumns: ['name', 'handled', 'kind', 'choice', 'createdAt'],
     description: t('Saytdakı formalardan gələn mesajlar. Cavab verdikdən sonra "Baxılıb" işarələyin.', 'Messages from the site’s forms. Tick "Handled" once answered.', 'Сообщения из форм сайта.'),
   },
   access: { read: signedIn, create: () => false, update: signedIn, delete: signedIn },
   defaultSort: '-createdAt',
   fields: [
-    { name: 'handled', type: 'checkbox', label: t('Baxılıb', 'Handled', 'Обработано'), admin: { position: 'sidebar' } },
+    // One-click reply links (components/ReplyLinks), first in the form: on phones the sidebar comes last
+    { name: 'reply', type: 'ui', admin: { components: { Field: '/payload/components/ReplyLinks#ReplyLinks' } } },
+    // In the list the column is a switch (components/HandledCell): marked without opening the message
+    { name: 'handled', type: 'checkbox', label: t('Baxılıb', 'Handled', 'Обработано'), admin: { position: 'sidebar', components: { Cell: '/payload/components/HandledCell#HandledCell' } } },
     {
       name: 'kind',
       type: 'select',

@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload';
 import { signedIn } from '../access.ts';
 import { lines, sourcesField, t, text, textarea } from '../fields.ts';
 import { revalidateAfterChange } from '../hooks/revalidate.ts';
+import { previewAt } from '../preview.ts';
 
 /**
  * Site information kept once: names, the home page message, mission and values, contact channels,
@@ -11,7 +12,7 @@ import { revalidateAfterChange } from '../hooks/revalidate.ts';
 export const SiteGlobal: GlobalConfig = {
   slug: 'site',
   label: t('Sayt məlumatları', 'Site information', 'Данные сайта'),
-  admin: { group: t('Birlik', 'Association', 'Объединение') },
+  admin: { group: t('Birlik', 'Association', 'Объединение'), preview: previewAt('/') },
   access: { read: () => true, update: signedIn },
   fields: [
     {

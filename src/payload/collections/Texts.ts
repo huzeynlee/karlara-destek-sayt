@@ -3,6 +3,7 @@ import { az } from '../../i18n/az.ts';
 import { adminOnly, signedIn } from '../access.ts';
 import { t } from '../fields.ts';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate.ts';
+import { previewAt, textPage } from '../preview.ts';
 
 /**
  * Every interface text of the site (menus, buttons, section titles, form labels, messages), one document
@@ -51,9 +52,20 @@ export const Texts: CollectionConfig = {
   admin: {
     group: t('Birlik', 'Association', 'Объединение'),
     useAsTitle: 'text',
-    defaultColumns: ['text', 'group', 'key'],
+    // The key is technical: it stays in the sidebar of each text, not in the list
+    defaultColumns: ['text', 'group'],
+    // One chip per section of the site (the page a text shows on); "Saytda bax" opens that page
+    components: {
+      beforeListTable: [
+        {
+          path: '/payload/components/ListChips#ListChips',
+          clientProps: { field: 'group', title: t('Bölmə', 'Section', 'Раздел'), options: Object.entries(groups).map(([value, [a, e, r]]) => ({ value, label: t(a, e, r) })) },
+        },
+      ],
+    },
     listSearchableFields: ['text', 'key'],
     pagination: { defaultLimit: 50 },
+    preview: previewAt((doc) => textPage(doc.group)),
     description: t(
       'Saytdakı bütün yazılar: menyu, düymələr, başlıqlar, forma mətnləri. Bölməyə görə süzün və ya axtarın. Boş qalan dil saytda yazının hazır variantını göstərir. {…} içindəki sözlər (məsələn {n}) dəyişən yerlərdir: onları saxlayın.',
       'Every text on the site: menus, buttons, headings, form texts. Filter by section or search. A language left empty shows the built-in text. Words in {…} (e.g. {n}) are placeholders: keep them.',

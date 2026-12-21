@@ -96,6 +96,8 @@ export const az = {
     systemMotion: 'Cihazınızda animasiyanı azaltma ayarı aktivdir.',
   },
   common: {
+    draftView: 'Qaralama görünüşü: dərc olunmamış dəyişikliklər də göstərilir.',
+    draftExit: 'Qaralamadan çıx',
     readMore: 'Ətraflı',
     allNews: 'Bütün xəbərlər',
     back: 'Geri',

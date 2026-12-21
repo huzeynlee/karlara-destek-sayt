@@ -16,6 +16,11 @@ export const Media: CollectionConfig = {
   upload: {
     staticDir: path.resolve(process.cwd(), '.data/media'),
     mimeTypes: ['image/*'],
+    // Payload's editor would cut the file itself ("Məhsul"); the site crops on display, by the focus field
+    crop: false,
+    // Server-side limit for files that arrive large anyway (the browser already shrinks them: ShrinkUploads).
+    // Same format, never enlarged; only new uploads change.
+    resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
   },
   fields: [
     // The site path a photo was copied from by /api/seed: how a repeated copy recognises it, even when
@@ -40,7 +45,8 @@ export const Media: CollectionConfig = {
       name: 'focus',
       type: 'text',
       label: t('Kəsim nöqtəsi', 'Crop focus', 'Точка кадрирования'),
-      admin: { description: t('Məsələn "50% 30%": şəkil kəsiləndə görünən hissə.', 'For example "50% 30%": the part kept when the photo is cropped.', 'Например «50% 30%».'), position: 'sidebar' },
+      // Picked by a click on the photo (components/FocusPicker); stored as "x% y%", read by the site as object-position
+      admin: { components: { Field: '/payload/components/FocusPicker#FocusPicker' } },
     },
     {
       name: 'source',

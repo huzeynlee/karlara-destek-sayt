@@ -121,6 +121,8 @@ export type Person = {
   note?: string;
   /** Portrait, cropped to a square on the site (focus: where the face is); set in the admin panel */
   photo?: Media;
+  /** The About page carousel opens on this person (the first ticked one); set in the admin panel */
+  startHere?: boolean;
   status: ReviewStatus;
   sources: Source[];
 };

@@ -1,31 +1,37 @@
 'use client';
 
 /**
- * A carousel that centres one card (the leadership carousel, used by TeamCarousel). Each
- * item gets --d, its distance from the centre (0 centred, 1 one card away or more); CSS scales and fades by
- * it (transform and opacity only). Arrows move one card and switch off at either end; the row itself takes
- * keyboard focus, so the arrow keys scroll it; a vertical wheel still scrolls the page.
+ * A carousel that centres one card (the board carousel, used by TeamCarousel). Each item gets --d, its
+ * distance from the centre (0 centred, 1 one card away or more); CSS scales and fades by it (transform and
+ * opacity only). The row itself takes keyboard focus, so the arrow keys scroll it; a vertical wheel still
+ * scrolls the page. The parent moves it through apiRef (go: one card either way, goTo: a given card) and
+ * hears which card is centred through onActive.
  *
  * The card nearest the centre gets data-active (full-colour photo, see globals.css); clicking another card
- * brings it to the centre. Between the arrows a counter shows "3 / 8". A mouse can drag the row (touch and
- * trackpads scroll it natively); on release it settles on the nearest card, and the click that ends a drag
- * is swallowed so it does not open a link or pick a card.
+ * brings it to the centre. A mouse can drag the row (touch and trackpads scroll it natively); on release it
+ * settles on the nearest card, and the click that ends a drag is swallowed so it does not pick a card. The
+ * row's ends fade into the page instead of being cut.
  *
- * Centring the first and last card leaves an empty band beside them. From lg up, `lead` (the heading) sits
- * in the band left of the first card and `end` (a closing action) in the band right of the last; each fades
- * out as soon as the cards move into its band. Below lg the bands are narrow: `lead` stands above the row
- * and `end` is not shown. The row's edges fade into the page instead of being cut.
+ * `startIndex` opens the row on another card (the order stays as given): it is centred before the first
+ * paint, without animation.
  */
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
-type Props = { children: React.ReactNode; prev: string; next: string; labelledBy?: string; lead?: React.ReactNode; end?: React.ReactNode };
+/** apiRef lets the parent move the row with its own buttons */
+export type CenterRowApi = { go: (dir: number) => void; goTo: (index: number) => void };
+type Props = { children: React.ReactNode; labelledBy?: string; startIndex?: number; onActive?: (index: number) => void; apiRef?: React.MutableRefObject<CenterRowApi | null> };
 
-export function CenterRow({ children, prev, next, labelledBy, lead, end }: Props) {
+export function CenterRow({ children, labelledBy, startIndex = 0, onActive, apiRef }: Props) {
+  const onActiveRef = useRef(onActive);
+  onActiveRef.current = onActive;
   const ref = useRef<HTMLUListElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const [active, setActive] = useState(0);
-  const [count, setCount] = useState(0);
+  // Centre the start card before the first paint (no visible jump, no animation)
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const li = el?.children[startIndex] as HTMLElement | undefined;
+    if (!el || !li || startIndex <= 0) return;
+    el.scrollLeft = li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2;
+  }, [startIndex]);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -42,11 +48,7 @@ export function CenterRow({ children, prev, next, labelledBy, lead, end }: Props
         if (dist < bestD) { bestD = dist; best = i; }
       });
       items.forEach((li, i) => li.toggleAttribute('data-active', i === best));
-      setActive(best);
-      setCount(items.length);
-      const start = el.scrollLeft <= 2;
-      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
-      setEdge((e) => (e.start === start && e.end === end ? e : { start, end }));
+      onActiveRef.current?.(best);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -60,6 +62,13 @@ export function CenterRow({ children, prev, next, labelledBy, lead, end }: Props
     if (!el || !card) return;
     el.scrollBy({ left: dir * (card.offsetWidth + 24), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
+  const goTo = (index: number) => {
+    const el = ref.current;
+    const li = el?.children[index] as HTMLElement | undefined;
+    if (!el || !li) return;
+    el.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  if (apiRef) apiRef.current = { go, goTo };
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') as ScrollBehavior;
   const onPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
@@ -97,14 +106,8 @@ export function CenterRow({ children, prev, next, labelledBy, lead, end }: Props
     if (!el || !li || li.parentElement !== el || li.hasAttribute('data-active') || (e.target as HTMLElement).closest('a')) return;
     el.scrollTo({ left: li.offsetLeft + li.offsetWidth / 2 - el.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
-  const btn = 'kd-chip grid h-12 w-12 place-items-center rounded-full bg-white text-navy transition-opacity disabled:cursor-default disabled:opacity-40';
   return (
     <div className="kd-center relative">
-      {lead && (
-        <div data-off={!edge.start} className="kd-center-band kd-center-band--lead mb-8 lg:mb-0">
-          {lead}
-        </div>
-      )}
       <ul
         ref={ref}
         tabIndex={0}
@@ -117,22 +120,10 @@ export function CenterRow({ children, prev, next, labelledBy, lead, end }: Props
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onDragStart={(e) => e.preventDefault()}
-        className="kd-person-row kd-center-row relative z-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-14 pt-6 outline-none focus-visible:ring-2 focus-visible:ring-ocean"
+        className="kd-person-row kd-center-row relative z-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-14 pt-6 outline-none focus-visible:ring-2 focus-visible:ring-sky"
       >
         {children}
       </ul>
-      {end && (
-        <div data-off={!edge.end} className="kd-center-band kd-center-band--end">
-          {end}
-        </div>
-      )}
-      <div className="relative z-10 -mt-4 flex justify-center gap-2">
-        <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label={prev} className={btn}><ChevronLeft size={22} aria-hidden /></button>
-        <span aria-hidden className="grid min-w-[4.5rem] place-items-center font-display text-body-sm font-semibold tabular-nums text-ink-soft">
-          {count > 0 && <span><span className="text-navy">{active + 1}</span> / {count}</span>}
-        </span>
-        <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label={next} className={btn}><ChevronRight size={22} aria-hidden /></button>
-      </div>
     </div>
   );
 }

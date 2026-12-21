@@ -2,6 +2,9 @@ import type { ServerProps } from 'payload';
 import { ExternalLink, ImagePlus, Inbox, Languages, Plus, Newspaper } from 'lucide-react';
 import { groups, langOf, ui } from './sections';
 import { GlobalSearch } from './GlobalSearch';
+import { NightNote } from './NightNote';
+import { DayGreeting } from './DayGreeting';
+import { Overview } from './Overview';
 
 /**
  * The admin dashboard (payload.config admin.components.beforeDashboard; Payload's own list of cards is
@@ -20,6 +23,17 @@ const text = {
     count: (n: number) => `${n} ədəd`,
     seed: 'Başlanğıc məzmunu köçür',
     seedHint: 'Baza boşdur: saytın indiki məzmununu bura köçürün',
+    // Tip of the day: one of the panel's features, a different one each day
+    tipTitle: 'Günün ipucu:',
+    tips: [
+      'klaviaturada "/" düyməsi yuxarıdakı axtarışı açır.',
+      '"Saytda bax" xəbəri dərc etməzdən əvvəl saytda necə görünəcəyini göstərir.',
+      '"Dərc vaxtı" seçsəniz, xəbər o vaxt saytda özü görünəcək.',
+      '"Versiyalar" tabında istənilən köhnə saxlanışa bir kliklə qayıda bilərsiniz.',
+      'şəkildə "Kəsim nöqtəsi"nə basıb üzü seçin: sayt şəkli kəsəndə üz görünən qalır.',
+      'müraciətlər siyahısında "Yeni" düyməsinə basmaq onu "Baxılıb" edir.',
+      'yuxarıdakı ay düyməsi paneli qaranlıq rejimə keçirir.',
+    ],
   },
   en: {
     hello: 'Welcome',
@@ -32,6 +46,16 @@ const text = {
     count: (n: number) => `${n} item${n === 1 ? '' : 's'}`,
     seed: 'Copy the starting content',
     seedHint: 'The database is empty: copy the site’s current content here',
+    tipTitle: 'Tip of the day:',
+    tips: [
+      'the "/" key opens the search above.',
+      '"View on site" shows how an item will look before you publish it.',
+      'set "Publish at" and the news item appears on the site by itself at that time.',
+      'in the "Versions" tab you can go back to any earlier save in one click.',
+      'click the face in an image\'s "Crop focus": it stays in view when the site crops the photo.',
+      'in the submissions list, clicking "New" marks a message as handled.',
+      'the moon button at the top switches the panel to dark mode.',
+    ],
   },
   ru: {
     hello: 'Добро пожаловать',
@@ -44,6 +68,16 @@ const text = {
     count: (n: number) => `${n} шт.`,
     seed: 'Перенести исходное содержимое',
     seedHint: 'База пуста: перенесите сюда текущее содержимое сайта',
+    tipTitle: 'Совет дня:',
+    tips: [
+      'клавиша «/» открывает поиск вверху.',
+      '«Открыть на сайте» показывает, как новость будет выглядеть до публикации.',
+      'укажите «Время публикации», и новость сама появится на сайте в это время.',
+      'во вкладке «Версии» можно одним нажатием вернуться к любому прежнему сохранению.',
+      'нажмите на лицо в «Точке кадрирования» фото: при обрезке на сайте оно останется видно.',
+      'в списке заявок нажатие «Новое» отмечает заявку как обработанную.',
+      'кнопка с луной вверху включает тёмную тему панели.',
+    ],
   },
 };
 
@@ -68,11 +102,13 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
   return (
     <section className="kd-welcome">
       <div className="kd-welcome__intro">
+        <DayGreeting lang={lang} />
         <h1>
           {t.hello}
           {name ? `, ${name}` : ''}
         </h1>
         <p>{t.lead}</p>
+        <NightNote lang={lang} />
         <div className="kd-welcome__actions">
           <a className="kd-action kd-action--primary" href={`${admin}/collections/news/create`}>
             <Newspaper size={18} aria-hidden /> {t.newNews}
@@ -101,12 +137,21 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
         <Languages size={18} aria-hidden /> {t.translate}
       </p>
 
+      <p className="kd-day-tip">
+        <span aria-hidden>💡</span>
+        <span>
+          <strong>{t.tipTitle}</strong> {t.tips[Math.floor(Date.now() / 864e5) % t.tips.length]}
+        </span>
+      </p>
+
+      <Overview payload={payload} lang={lang} admin={admin} />
+
       {visible.map((g) => (
         <div key={g.key} className="kd-tiles-group">
           <h2>{g.name[lang]}</h2>
           <div className="kd-tiles-grid">
             {g.sections.map((s) => (
-              <div key={s.key} className="kd-tile-card">
+              <div key={s.key} className="kd-tile-card" data-section={s.key}>
                 <a className="kd-tile-card__main" href={admin + s.href}>
                   <span className="kd-tile-card__icon" aria-hidden>
                     <s.icon size={22} />

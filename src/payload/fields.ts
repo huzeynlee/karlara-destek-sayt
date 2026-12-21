@@ -183,9 +183,15 @@ export const translationStatus = (titleField = 'title'): Field => ({
   },
 });
 
+/** Fields editors rarely touch: they leave the sidebar for the last tab, "Ətraflı" (see withTabs) */
+const advancedNames = ['slug', 'order', 'status'];
+const advancedLabel = t('Ətraflı', 'Advanced', 'Дополнительно');
+
 /**
  * Splits a form into tabs, for easier finding. The named fields move into their tab, in the order
  * given; every other field (the title, the sidebar ones) stays where it was, above the tabs.
+ * The technical fields (address/slug, order, status) and the sources go to the last tab, "Ətraflı",
+ * so the form shows first what editors write (user, 2026-12-21: "hide the technical fields").
  * Tabs without a name change only the layout, not the stored data (no migration needed).
  */
 export function withTabs(fields: Field[], tabs: { label: Label; fields: string[] }[]): Field[] {
@@ -194,9 +200,20 @@ export function withTabs(fields: Field[], tabs: { label: Label; fields: string[]
   const used = new Set(tabs.flatMap((t) => t.fields));
   const missing = [...used].filter((n) => !byName.has(n));
   if (missing.length) throw new Error(`withTabs: unknown fields ${missing.join(', ')}`);
+  // In a tab a field has no sidebar position
+  const inTab = (f: Field) => ('admin' in f && f.admin && 'position' in f.admin ? ({ ...f, admin: { ...f.admin, position: undefined } } as Field) : f);
+  const advanced = advancedNames.filter((n) => byName.has(n) && !used.has(n));
+  const built: { label: Label; fields: Field[] }[] = tabs.map((tab) => ({ label: tab.label, fields: tab.fields.map((n) => byName.get(n)!) }));
+  // The sources tab becomes "Ətraflı"; without one, "Ətraflı" is added at the end
+  const sourcesTab = built.find((tab) => tab.fields.some((f) => named(f) && f.name === 'sources'));
+  const extra = advanced.map((n) => inTab(byName.get(n)!));
+  if (sourcesTab) {
+    sourcesTab.label = advancedLabel;
+    sourcesTab.fields = [...extra, ...sourcesTab.fields];
+  } else if (extra.length) built.push({ label: advancedLabel, fields: extra });
   return [
-    ...fields.filter((f) => !named(f) || !used.has(f.name)),
-    { type: 'tabs', tabs: tabs.map((t) => ({ label: t.label, fields: t.fields.map((n) => byName.get(n)!) })) },
+    ...fields.filter((f) => !named(f) || (!used.has(f.name) && !advanced.includes(f.name))),
+    { type: 'tabs', tabs: built },
   ];
 }
 
@@ -218,3 +235,25 @@ export function readableArrays(fields: Field[]): Field[] {
     return f;
   });
 }
+
+/**
+ * Who saved this version last: a name snapshot (not a link to the user, which editors may not read).
+ * With version history on, every version keeps it, so the history shows who made each change.
+ */
+export const editedByField: Field = {
+  name: 'editedBy',
+  type: 'text',
+  label: t('Son dəyişən', 'Last changed by', 'Последним изменил'),
+  admin: { position: 'sidebar', readOnly: true },
+  hooks: {
+    beforeChange: [
+      ({ req, value }) => {
+        const u = req.user as { name?: string | null; email?: string } | null | undefined;
+        return u ? u.name || u.email || value : value;
+      },
+    ],
+  },
+};
+
+/** Version history on a collection (restore any of the last 30 saves) */
+export const history = { maxPerDoc: 30 } as const;

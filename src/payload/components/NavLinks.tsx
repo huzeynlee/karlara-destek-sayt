@@ -30,7 +30,7 @@ export function NavLinks() {
           <div key={g.key} className="kd-nav__group">
             <span className="kd-nav__label">{g.name[lang]}</span>
             {sections.map((s) => (
-              <a key={s.key} className="kd-nav__link" href={admin + s.href} aria-current={active(s.href) ? 'page' : undefined}>
+              <a key={s.key} className="kd-nav__link" data-section={s.key} href={admin + s.href} aria-current={active(s.href) ? 'page' : undefined}>
                 <s.icon size={18} aria-hidden /> {s.name[lang]}
               </a>
             ))}

@@ -6,6 +6,10 @@ import * as migration_20261218_090959_submissions_course from './20261218_090959
 import * as migration_20261218_095338_courses from './20261218_095338_courses';
 import * as migration_20261220_124337_team_photo from './20261220_124337_team_photo';
 import * as migration_20261220_135731_blob_fields from './20261220_135731_blob_fields';
+import * as migration_20261221_100949_team_start_here from './20261221_100949_team_start_here';
+import * as migration_20261221_111835_news_sort_date from './20261221_111835_news_sort_date';
+import * as migration_20261221_115050_user_avatars from './20261221_115050_user_avatars';
+import * as migration_20261221_120710_drafts_history from './20261221_120710_drafts_history';
 
 export const migrations = [
   {
@@ -46,6 +50,26 @@ export const migrations = [
   {
     up: migration_20261220_135731_blob_fields.up,
     down: migration_20261220_135731_blob_fields.down,
-    name: '20261220_135731_blob_fields'
+    name: '20261220_135731_blob_fields',
+  },
+  {
+    up: migration_20261221_100949_team_start_here.up,
+    down: migration_20261221_100949_team_start_here.down,
+    name: '20261221_100949_team_start_here',
+  },
+  {
+    up: migration_20261221_111835_news_sort_date.up,
+    down: migration_20261221_111835_news_sort_date.down,
+    name: '20261221_111835_news_sort_date',
+  },
+  {
+    up: migration_20261221_115050_user_avatars.up,
+    down: migration_20261221_115050_user_avatars.down,
+    name: '20261221_115050_user_avatars',
+  },
+  {
+    up: migration_20261221_120710_drafts_history.up,
+    down: migration_20261221_120710_drafts_history.down,
+    name: '20261221_120710_drafts_history'
   },
 ];

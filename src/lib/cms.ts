@@ -62,11 +62,12 @@ function toMedia(m: number | MediaDoc | null | undefined): Media | undefined {
 function toNews(d: NewsDoc): NewsItem {
   return {
     slug: d.slug ?? '',
-    title: d.title,
+    // A draft may still have empty required fields: never fail on them
+    title: d.title ?? '',
     date: day(d.date),
     category: d.category,
-    excerpt: d.excerpt,
-    body: d.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
+    excerpt: d.excerpt ?? '',
+    body: (d.body ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
     cover: toMedia(d.cover),
     gallery: (d.gallery ?? []).map(toMedia).filter((m): m is Media => Boolean(m)),
     featured: d.featured ?? undefined,
@@ -79,13 +80,33 @@ function toNews(d: NewsDoc): NewsItem {
 
 const byDateDesc = (a: NewsItem, b: NewsItem) => b.date.localeCompare(a.date);
 
-/** All news in the locale (untranslated fields fall back to Azerbaijani), newest first; items without a date last. */
+/** Draft view (app/api/draft, signed-in editors only); false outside a request (build, static params) */
+async function inDraftView() {
+  try {
+    const { draftMode } = await import('next/headers');
+    return (await draftMode()).isEnabled;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * All published news in the locale (untranslated fields fall back to Azerbaijani), newest first; items
+ * without a date last. Published means: status "published" and no publish time in the future (scheduled
+ * items appear once their time has passed; the news pages refresh every 10 minutes). In draft view: every
+ * item, with its latest draft.
+ */
 export const cmsNews = cache(async (locale: Locale): Promise<NewsItem[] | null> => {
   if (!cmsEnabled()) return null;
   try {
     const p = await payload();
-    const { docs } = await p.find({ collection: 'news', locale, fallbackLocale: 'az', depth: 1, limit: 1000, pagination: false });
-    if (docs.length === 0) return null;
+    const draft = await inDraftView();
+    const where = draft
+      ? undefined
+      : { and: [{ _status: { equals: 'published' } }, { or: [{ publishAt: { exists: false } }, { publishAt: { less_than_equal: new Date().toISOString() } }] }] };
+    const { docs } = await p.find({ collection: 'news', locale, fallbackLocale: 'az', depth: 1, limit: 1000, pagination: false, draft, where: where as never });
+    // Nothing published yet in a filled collection is a real empty list, not a reason to show the built-in news
+    if (docs.length === 0) return (await p.count({ collection: 'news' })).totalDocs > 0 ? [] : null;
     return docs.map(toNews).sort(byDateDesc);
   } catch (error) {
     console.error('[cms] news: falling back to the built-in content', error);
@@ -189,7 +210,7 @@ export const cmsPlatforms = cache(async (locale: Locale): Promise<Platform[] | n
 );
 
 export const cmsTeam = cache(async (locale: Locale): Promise<Person[] | null> =>
-  (await all<TeamDoc>('team', locale, 'order'))?.map((d) => ({ name: d.name, role: d.role, note: d.note || undefined, photo: toMedia(d.photo), status: d.status, sources: sources(d.sources) })) ?? null,
+  (await all<TeamDoc>('team', locale, 'order'))?.map((d) => ({ name: d.name, role: d.role, note: d.note || undefined, photo: toMedia(d.photo), startHere: d.startHere || undefined, status: d.status, sources: sources(d.sources) })) ?? null,
 );
 
 export const cmsHistory = cache(async (locale: Locale): Promise<Milestone[] | null> =>

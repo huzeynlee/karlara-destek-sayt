@@ -24,6 +24,22 @@ export const Users: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', label: { az: 'Ad', en: 'Name', ru: 'Имя' } },
     {
+      // Own photo (collection Avatars: private, the user's own uploads only), shown in the top bar
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'avatars',
+      label: { az: 'Profil şəkli', en: 'Profile photo', ru: 'Фото профиля' },
+      admin: { description: { az: 'Kvadrat kəsilir. JPG, PNG və ya WebP.', en: 'Cropped to a square. JPG, PNG or WebP.', ru: 'Обрезается до квадрата. JPG, PNG или WebP.' } },
+    },
+    {
+      // One of the five default avatars (components/avatars), shown while there is no photo; empty = picked from the id
+      name: 'avatarStyle',
+      type: 'select',
+      label: { az: 'Avatar', en: 'Avatar', ru: 'Аватар' },
+      options: ['okean', 'iz', 'orbit', 'dag', 'mozaika'],
+      admin: { components: { Field: '/payload/components/AvatarPicker#AvatarPicker' } },
+    },
+    {
       name: 'role',
       type: 'select',
       required: true,
