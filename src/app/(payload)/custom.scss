@@ -697,3 +697,202 @@ html .kd-avatar:hover { animation: kd-fun-wiggle 0.6s ease; }
   html .kd-tile-card:hover { transform: none; }
 }
 /* ===== end fun touches ===== */
+
+/* ===== Easter eggs (2026-12-21): logo wave, special days, milestones. Silent, visual only;
+   motion is transform and opacity, and reduced motion keeps only the words ===== */
+/* Logo wave (LogoWave.tsx): five clicks on the small logo */
+.kd-wave { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+.kd-wave__ring {
+  position: absolute; left: var(--x); top: var(--y); width: 120px; height: 120px; margin: -60px 0 0 -60px;
+  border-radius: 50%; border: 3px solid rgba(49, 158, 208, 0.75); box-shadow: 0 0 40px rgba(131, 213, 232, 0.55), inset 0 0 30px rgba(131, 213, 232, 0.35);
+  opacity: 0; transform: scale(0.2); animation: kd-wave-out 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.kd-wave__ring:nth-child(2) { animation-delay: 0.35s; border-color: rgba(146, 120, 255, 0.6); }
+.kd-wave__ring:nth-child(3) { animation-delay: 0.7s; border-color: rgba(255, 196, 77, 0.6); }
+@keyframes kd-wave-out { 10% { opacity: 1; } 100% { opacity: 0; transform: scale(18); } }
+.kd-wave__line {
+  position: absolute; left: 50%; bottom: 48px; margin: 0; padding: 14px 26px; border-radius: 999px;
+  background: rgb(12, 33, 68); color: #fff; font-size: 1.125rem; font-weight: 700; letter-spacing: 0.01em;
+  box-shadow: 0 0 0 1px rgba(131, 213, 232, 0.4), 0 20px 40px -18px rgba(6, 15, 31, 0.7);
+  opacity: 0; transform: translate(-50%, 16px); animation: kd-wave-line 4.2s ease forwards;
+}
+@keyframes kd-wave-line { 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+
+/* Special days (SpecialDay.tsx): the welcome card's colour and a line */
+.kd-special {
+  display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); color: #fff; font-weight: 700;
+}
+html[data-kd-special='signLanguages'] .kd-welcome__intro,
+html[data-kd-special='deafWeek'] .kd-welcome__intro {
+  background: radial-gradient(45% 110% at 100% 0%, rgba(255, 196, 77, 0.55), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(131, 213, 232, 0.5), transparent 60%), linear-gradient(135deg, rgb(16, 43, 85), rgb(23, 105, 170));
+}
+html[data-kd-special='disability'] .kd-welcome__intro {
+  background: radial-gradient(45% 110% at 100% 0%, rgba(146, 120, 255, 0.55), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(255, 196, 77, 0.35), transparent 60%), linear-gradient(135deg, rgb(16, 43, 85), rgb(60, 50, 130));
+}
+
+/* Milestones (Milestone.tsx): a round number passed */
+.kd-milestone {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; padding: 16px 18px; overflow: hidden;
+  border-radius: 16px; background: linear-gradient(135deg, rgba(255, 214, 120, 0.3), rgba(146, 120, 255, 0.18)); box-shadow: inset 0 0 0 1px rgba(255, 196, 77, 0.5);
+  color: var(--kd-ink);
+}
+.kd-milestone__icon { font-size: 1.5rem; line-height: 1; }
+.kd-milestone strong { flex: 1 1 240px; font-size: 1rem; }
+.kd-milestone button {
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: rgb(16, 43, 85); color: #fff; font: inherit; font-weight: 600; cursor: pointer;
+}
+.kd-milestone button:focus-visible { outline: 3px solid var(--kd-electric); outline-offset: 2px; }
+.kd-milestone__dots { position: absolute; inset: 0; pointer-events: none; }
+.kd-milestone__dots i {
+  position: absolute; left: calc(6% + var(--i) * 8%); top: -10px; width: 8px; height: 8px; border-radius: 2px;
+  background: hsl(calc(var(--i) * 47deg) 80% 60%); opacity: 0;
+  animation: kd-confetti 1.6s calc(var(--i) * 60ms) ease-in forwards;
+}
+@keyframes kd-confetti { 10% { opacity: 1; } 100% { opacity: 0; transform: translateY(90px) rotate(260deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-wave__ring, .kd-milestone__dots { display: none; }
+  .kd-wave__line { animation: none; opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Fingerprint hold and the hidden Aurora theme (Aurora.tsx) */
+.kd-admin-icon { -webkit-touch-callout: none; user-select: none; -webkit-user-drag: none; }
+.kd-scan { position: fixed; inset: 0; z-index: 70; display: grid; place-content: center; justify-items: center; gap: 16px; pointer-events: none; background: rgba(6, 15, 31, 0.35); animation: kd-scan-in 0.25s ease both; }
+@keyframes kd-scan-in { from { opacity: 0; } }
+.kd-scan__pad {
+  position: relative; display: grid; place-items: center; width: 190px; height: 190px; overflow: hidden; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgb(23, 64, 122), rgb(10, 24, 50)); box-shadow: 0 0 0 1px rgba(131, 213, 232, 0.35), 0 0 60px rgba(49, 158, 208, 0.45), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.kd-scan__pad svg { width: 120px; height: 132px; fill: none; stroke: rgb(131, 213, 232); stroke-width: 1.6; stroke-linecap: round; }
+.kd-scan__pad path { opacity: 0.12; }
+/* Inner rings first, one after another, all lit within the 1.7 s the print is on screen */
+.kd-scan[data-phase='hold'] path { animation: kd-scan-ring 0.3s calc(var(--i) * 100ms) ease-out forwards; }
+.kd-scan[data-phase='on'] path, .kd-scan[data-phase='off'] path { opacity: 1; }
+@keyframes kd-scan-ring { to { opacity: 1; } }
+.kd-scan__bar { position: absolute; left: 10%; right: 10%; top: 0; height: 3px; border-radius: 3px; background: rgb(131, 213, 232); box-shadow: 0 0 16px 4px rgba(131, 213, 232, 0.7); animation: kd-scan-bar 1.1s ease-in-out infinite alternate; }
+.kd-scan[data-phase='on'] .kd-scan__bar, .kd-scan[data-phase='off'] .kd-scan__bar { display: none; }
+@keyframes kd-scan-bar { from { transform: translateY(28px); } to { transform: translateY(160px); } }
+.kd-scan[data-phase='on'] .kd-scan__pad { animation: kd-scan-done 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); background: radial-gradient(circle at 50% 40%, rgb(40, 140, 120), rgb(40, 30, 100)); }
+@keyframes kd-scan-done { 50% { transform: scale(1.08); } }
+.kd-scan p { margin: 0; padding: 10px 20px; border-radius: 999px; background: rgb(12, 33, 68); color: #fff; font-weight: 700; box-shadow: 0 0 0 1px rgba(131, 213, 232, 0.35); }
+
+/* The Aurora theme itself: northern-light greens and violets over the panel, on light and dark alike */
+html[data-kd-aurora] {
+  --kd-accent: rgb(32, 160, 130);
+  --kd-electric: rgb(60, 200, 160);
+  --kd-accent-wash: rgba(32, 160, 130, 0.12);
+  --kd-hover: rgba(120, 90, 230, 0.08);
+  --kd-focus: rgba(60, 200, 160, 0.3);
+}
+html[data-kd-aurora] body::before {
+  background: radial-gradient(40% 30% at 15% 20%, rgba(60, 220, 170, 0.45), transparent 70%), radial-gradient(35% 30% at 85% 15%, rgba(150, 100, 255, 0.4), transparent 70%), radial-gradient(40% 35% at 55% 90%, rgba(40, 180, 210, 0.3), transparent 70%);
+}
+html[data-kd-aurora] .btn--style-primary { --bg-color: rgb(32, 150, 125); --hover-bg: rgb(100, 70, 200); background-image: linear-gradient(180deg, rgb(60, 190, 150), rgb(32, 140, 120)); }
+html[data-kd-aurora]:not([data-kd-special]) .kd-welcome__intro {
+  background: radial-gradient(50% 120% at 85% 0%, rgba(60, 230, 170, 0.55), transparent 60%), radial-gradient(45% 110% at 15% 100%, rgba(160, 100, 255, 0.55), transparent 60%), linear-gradient(135deg, rgb(8, 22, 45), rgb(30, 40, 95));
+}
+html[data-kd-aurora] .kd-admin-icon { box-shadow: 0 0 0 1.5px rgb(60, 220, 170), 0 0 12px rgba(60, 220, 170, 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-scan, .kd-scan__bar, .kd-scan[data-phase='on'] .kd-scan__pad { animation: none; }
+  .kd-scan__bar { display: none; }
+  .kd-scan[data-phase='hold'] path { animation: none; opacity: 1; }
+}
+/* ===== end easter eggs ===== */
+
+/* ===== New Year theme, 25 December to 5 January every year (NewYear.tsx) ===== */
+/* Welcome card: a winter night, a garland of lights along the top, the coming year in gold */
+html[data-kd-newyear]:not([data-kd-special]) .kd-welcome__intro {
+  padding-top: 40px;
+  background:
+    radial-gradient(1.5px 1.5px at 14% 32%, #fff, transparent), radial-gradient(1px 1px at 33% 64%, #fff, transparent), radial-gradient(1.5px 1.5px at 47% 24%, #fff, transparent), radial-gradient(1px 1px at 63% 74%, #fff, transparent),
+    radial-gradient(40% 90% at 88% 30%, rgba(255, 200, 90, 0.35), transparent 65%), radial-gradient(45% 100% at 0% 100%, rgba(131, 213, 232, 0.3), transparent 60%),
+    linear-gradient(140deg, rgb(8, 22, 48), rgb(18, 48, 96) 55%, rgb(28, 70, 110));
+}
+.kd-ny__garland { position: absolute; top: 0; left: 0; right: 0; height: 30px; display: flex; justify-content: space-around; pointer-events: none; }
+.kd-ny__garland::before { content: ''; position: absolute; left: -2%; right: -2%; top: -16px; height: 30px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.35); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.kd-ny__garland i {
+  position: relative; width: 9px; height: 13px; margin-top: calc(6px + 7px * (1 - (var(--i) - 8.5) * (var(--i) - 8.5) / 72));
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  --c: hsl(calc(var(--i) * 83deg + 10deg) 95% 62%);
+  background: var(--c); box-shadow: 0 0 10px 2px var(--c);
+  animation: kd-ny-twinkle 2.4s calc(var(--i) * -0.37s) ease-in-out infinite;
+}
+.kd-ny__garland i::before { content: ''; position: absolute; left: 2px; top: -4px; width: 5px; height: 4px; border-radius: 1px; background: rgba(255, 255, 255, 0.55); }
+@keyframes kd-ny-twinkle { 50% { opacity: 0.35; } }
+.kd-ny__year {
+  position: absolute; right: 28px; bottom: -14px; pointer-events: none;
+  font-size: clamp(4.5rem, 3rem + 6vw, 8.5rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(255, 214, 120, 0.55);
+  background: linear-gradient(180deg, rgba(255, 214, 120, 0.28), rgba(255, 214, 120, 0)); -webkit-background-clip: text; background-clip: text;
+}
+.kd-welcome__intro > :not(.kd-ny__garland):not(.kd-ny__year):not(.kd-ny__fireworks) { position: relative; z-index: 1; }
+.kd-ny {
+  display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255, 214, 120, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 214, 120, 0.45); color: #fff; font-weight: 700;
+}
+html[data-kd-newyear] .kd-admin-icon { box-shadow: 0 0 0 1.5px rgb(255, 214, 120), 0 0 12px rgba(255, 200, 90, 0.6); }
+@media (max-width: 600px) { .kd-ny__year { right: 12px; opacity: 0.6; } .kd-ny { border-radius: 14px; } }
+
+/* Snow, on the dashboard only and behind its cards (a light fall: 28 flakes) */
+.kd-snow { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; overflow: hidden; }
+body:has(.kd-welcome) .kd-snow { display: block; }
+.kd-snow i {
+  position: absolute; top: -12px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  animation: kd-ny-fall var(--d) calc(var(--i) * -0.9s) linear infinite;
+}
+html[data-theme='light'] .kd-snow i { background: rgba(131, 190, 232, 0.85); box-shadow: 0 0 6px rgba(49, 158, 208, 0.5); }
+@keyframes kd-ny-fall { from { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(24px, 55vh, 0); } to { transform: translate3d(-8px, 110vh, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-snow { display: none !important; }
+  .kd-ny__garland i { animation: none; }
+}
+/* 31 December: countdown and the Day of Solidarity line */
+.kd-ny__countdown {
+  display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 0 8px !important; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.kd-welcome__intro .kd-ny__note { margin-top: 8px; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.78); }
+
+/* Midnight and 1 January: five bursts of light over the card, played three times */
+.kd-ny__fireworks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.kd-ny__burst { position: absolute; width: 0; height: 0; }
+.kd-ny__burst:nth-child(1) { left: 62%; top: 32%; --c: rgb(255, 214, 120); }
+.kd-ny__burst:nth-child(2) { left: 80%; top: 22%; --c: rgb(131, 213, 232); }
+.kd-ny__burst:nth-child(3) { left: 72%; top: 62%; --c: rgb(255, 130, 170); }
+.kd-ny__burst:nth-child(4) { left: 90%; top: 52%; --c: rgb(160, 230, 140); }
+.kd-ny__burst:nth-child(5) { left: 54%; top: 70%; --c: rgb(190, 150, 255); }
+.kd-ny__burst i {
+  position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px 2px var(--c);
+  opacity: 0; animation: kd-ny-burst 1.6s calc(var(--b) * 0.45s) cubic-bezier(0.16, 1, 0.3, 1) 3;
+}
+@keyframes kd-ny-burst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(70px) translateY(14px) scale(0.4); }
+}
+
+/* Snow caps on the section icons */
+html[data-kd-newyear] .kd-tile-card__icon { position: relative; overflow: visible; }
+html[data-kd-newyear] .kd-tile-card__icon::before,
+html[data-kd-newyear] .kd-tile-card__icon::after { content: ''; position: absolute; pointer-events: none; background: #fff; }
+/* the cap over the top edge, and two drips hanging from it, all inside the icon's width */
+html[data-kd-newyear] .kd-tile-card__icon::before {
+  left: -2px; right: -2px; top: -5px; height: 11px; border-radius: 12px 12px 45% 45% / 9px 9px 5px 5px;
+  box-shadow: 0 2px 3px rgba(16, 43, 85, 0.2);
+}
+html[data-kd-newyear] .kd-tile-card__icon::after {
+  left: 9px; top: 3px; width: 6px; height: 7px; border-radius: 0 0 4px 4px;
+  box-shadow: 17px -1px 0 -1px #fff;
+}
+html[data-kd-newyear] .kd-tile-card:hover .kd-tile-card__icon::before { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-ny__fireworks { display: none; }
+}
+/* ===== end New Year theme ===== */
+
+

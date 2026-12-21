@@ -5,6 +5,10 @@ import { GlobalSearch } from './GlobalSearch';
 import { NightNote } from './NightNote';
 import { DayGreeting } from './DayGreeting';
 import { Overview } from './Overview';
+import { LogoWave } from './LogoWave';
+import { SpecialDay } from './SpecialDay';
+import { Milestone } from './Milestone';
+import { NewYearGreeting } from './NewYear';
 
 /**
  * The admin dashboard (payload.config admin.components.beforeDashboard; Payload's own list of cards is
@@ -109,6 +113,8 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
         </h1>
         <p>{t.lead}</p>
         <NightNote lang={lang} />
+        <SpecialDay lang={lang} />
+        <NewYearGreeting lang={lang} />
         <div className="kd-welcome__actions">
           <a className="kd-action kd-action--primary" href={`${admin}/collections/news/create`}>
             <Newspaper size={18} aria-hidden /> {t.newNews}
@@ -124,6 +130,9 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
           </a>
         </div>
       </div>
+
+      <Milestone lang={lang} counts={{ news: counts.news ?? 0, media: counts.media ?? 0, submissions: counts.submissions ?? 0 }} />
+      <LogoWave lang={lang} />
 
       <GlobalSearch lang={lang} isAdmin={isAdmin} />
 

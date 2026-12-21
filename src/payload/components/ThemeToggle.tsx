@@ -7,6 +7,8 @@
  */
 import { Moon, Sun } from 'lucide-react';
 import { useTheme, useTranslation } from '@payloadcms/ui';
+import { AuroraUnlock } from './Aurora';
+import { NewYearSeason } from './NewYear';
 
 const labels = {
   az: { dark: 'Qaranlıq rejimi aç', light: 'İşıqlı rejimi aç' },
@@ -20,8 +22,14 @@ export function ThemeToggle() {
   const l = labels[(i18n.language as keyof typeof labels) in labels ? (i18n.language as keyof typeof labels) : 'az'];
   const next = theme === 'dark' ? 'light' : 'dark';
   return (
-    <button type="button" className="kd-theme" onClick={() => setTheme(next)} aria-label={l[next]} title={l[next]}>
-      {theme === 'dark' ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
-    </button>
+    <>
+      <button type="button" className="kd-theme" onClick={() => setTheme(next)} aria-label={l[next]} title={l[next]}>
+        {theme === 'dark' ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+      </button>
+      {/* Easter egg: hold the logo for the hidden Aurora theme (Aurora.tsx); this button is on every page */}
+      <AuroraUnlock />
+      {/* New Year theme, 25 December to 5 January every year (NewYear.tsx) */}
+      <NewYearSeason />
+    </>
   );
 }
