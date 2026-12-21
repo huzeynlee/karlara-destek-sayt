@@ -5,8 +5,8 @@ import { t } from '../fields.ts';
 
 /**
  * Profile photos of the admin panel's users (Users.photo). Kept apart from the site's images (Media):
- * they are not public, are not listed among the site's photos, and each user sees only their own
- * (administrators see all). Not in the panel's menu: uploaded from the account page. A 160px square copy
+ * they are not public and are not listed among the site's photos. Everyone signed in sees them (profiles are
+ * visible to the whole team); each user changes only their own (administrators all). Not in the panel's menu: uploaded from the account page. A 160px square copy
  * ("thumb") is made for the top bar. In production the files go to Vercel Blob like the site's images.
  */
 const ownerOrAdmin: Access = ({ req }) => {
@@ -19,7 +19,7 @@ export const Avatars: CollectionConfig = {
   slug: 'avatars',
   labels: { singular: t('Profil şəkli', 'Profile photo', 'Фото профиля'), plural: t('Profil şəkilləri', 'Profile photos', 'Фото профилей') },
   admin: { hidden: true, useAsTitle: 'filename' },
-  access: { read: ownerOrAdmin, create: signedIn, update: ownerOrAdmin, delete: ownerOrAdmin },
+  access: { read: signedIn, create: signedIn, update: ownerOrAdmin, delete: ownerOrAdmin },
   upload: {
     staticDir: path.resolve(process.cwd(), '.data/avatars'),
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],

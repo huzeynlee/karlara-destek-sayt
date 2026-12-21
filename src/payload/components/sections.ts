@@ -77,7 +77,7 @@ export const groups: Group[] = [
     key: 'system',
     name: { az: 'Sistem', en: 'System', ru: 'Система' },
     sections: [
-      { key: 'users', href: '/collections/users', collection: 'users', icon: UserCog, adminOnly: true, name: { az: 'İstifadəçilər', en: 'Users', ru: 'Пользователи' }, hint: { az: 'Panelə kim daxil ola bilər', en: 'Who can sign in to the panel', ru: 'Кто может входить в панель' } },
+      { key: 'users', href: '/collections/users', collection: 'users', icon: UserCog, name: { az: 'İstifadəçilər', en: 'Users', ru: 'Пользователи' }, hint: { az: 'Panelə kim daxil ola bilər', en: 'Who can sign in to the panel', ru: 'Кто может входить в панель' } },
     ],
   },
 ];

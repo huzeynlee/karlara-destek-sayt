@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload';
-import { adminField, adminOnly, selfOrAdmin } from '../access.ts';
+import { adminField, adminOnly, selfOrAdmin, signedIn } from '../access.ts';
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -17,7 +17,8 @@ export const Users: CollectionConfig = {
     // Only administrators add accounts. The very first one comes from Payload's own "create first user"
     // screen on /admin, which works only while there are no users; the hook below makes it the administrator.
     create: adminOnly,
-    read: selfOrAdmin,
+    // Everyone signed in sees the team's profiles (name, photo, role); each edits only their own
+    read: signedIn,
     update: selfOrAdmin,
     delete: adminOnly,
   },
