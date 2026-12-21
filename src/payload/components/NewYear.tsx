@@ -130,6 +130,10 @@ export function NewYearGreeting({ lang }: { lang: keyof typeof text }) {
       <span className="kd-ny__year" aria-hidden>
         {year}
       </span>
+      <span className="kd-ny__sky" aria-hidden>
+        <span className="kd-ny__moon" />
+        <Sleigh />
+      </span>
       {fireworks > 0 && (
         <span className="kd-ny__fireworks" key={fireworks} aria-hidden>
           {[0, 1, 2, 3, 4].map((b) => (
@@ -154,5 +158,83 @@ export function NewYearGreeting({ lang }: { lang: keyof typeof text }) {
         </>
       )}
     </>
+  );
+}
+
+/**
+ * One reindeer in flight, facing right, in an 80 x 50 box: body, neck and head with ear and muzzle, a short
+ * tail, branched antlers and jointed legs. Two gaits (stretched and gathered), so the team does not move as one.
+ */
+function Reindeer({ x, y, gait }: { x: number; y: number; gait: 0 | 1 }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path d="M12 24C14 18 26 17 36 18 42 18 48 17 52 19 56 21 58 27 56 32 52 36 44 36 36 35 28 35 18 35 14 31 11 29 11 26 12 24Z" />
+      <path d="M47 21C51 15 55 10 59 7 61 5 64 4 66 6L74 8C77 9 77.5 12 74.5 12.5L67 13.5C64 15.5 61 21 58 28Z" />
+      <path d="M61 7 55 3.5 60 9Z" />
+      <path d="M13 22C10 19 7 18 5 17 6 21 9 24 12 26Z" />
+      <path
+        d="M62 6C60 1 58-3 55-6M58.6-1 54.5-1.5M56.5-4.2 57-8.5M64.5 5C65.5 0 66.5-3 69.5-6.5M66.3-1.2 70.5-1.6M67.8-4.3 66.8-8.6"
+        fill="none"
+        strokeWidth="1.7"
+      />
+      {gait === 0 ? (
+        <path d="M53 30 61 36 71 36.5M50 32 54 40 49 45.5M17 29 9 34 1 33.5M22 33 18 41 24 45.5" fill="none" strokeWidth="2.6" />
+      ) : (
+        <path d="M53 30 60 39 68 42M49 32 57 37 65 36M17 30 11 38 4 41M22 33 13 36 6 34" fill="none" strokeWidth="2.6" />
+      )}
+      {/* collar with a bell */}
+      <path d="M54 19.5 59.5 26" fill="none" strokeWidth="3.4" />
+      <circle cx="58" cy="29" r="2" />
+    </g>
+  );
+}
+
+const team: Array<[number, number, 0 | 1]> = [
+  [140, 30, 0],
+  [214, 18, 1],
+  [288, 28, 0],
+  [362, 14, 1],
+];
+
+/**
+ * Santa's sleigh with four reindeer, as a dark silhouette crossing the moon of the winter card, flying left so the
+ * sleigh is on the moon and the team leads out into the sky (drawn facing right, mirrored by the group). Drawn here
+ * (no image file): Santa in his hat and coat, beard and raised arm on the reins, a full sack with presents,
+ * a sleigh with curled scrolls and runners, the team in two gaits. A folk figure of the season; no sign
+ * language and no person of the Association.
+ */
+function Sleigh() {
+  return (
+    <svg className="kd-ny__sleigh" viewBox="0 -12 450 112" focusable="false">
+      <g transform="matrix(-1 0 0 1 450 0)" fill="currentColor" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="0.6">
+        {/* reins, from Santa's hand past each pair of antlers to the leader */}
+        <path d={`M93 26 ${team.map(([x, y]) => `${x + 57} ${y + 25}`).join(' ')}`} fill="none" strokeWidth="1" />
+        {team.map(([x, y, gait]) => (
+          <Reindeer key={x} x={x} y={y} gait={gait} />
+        ))}
+        {/* the sack, full, with a present and a candy cane looking out */}
+        <path d="M20 46C12 32 17 18 31 15 37 14 42 18 41 23 47 27 48 37 46 46Z" />
+        <path d="M24 16 26 5 37 7 35 18Z" />
+        <path d="M25 9.5 36 11.5M30.5 6 29.5 17" fill="none" stroke="var(--kd-ny-card, #1a3768)" strokeWidth="1.2" />
+        <path d="M40 18C39 9 45 6 49 10" fill="none" strokeWidth="2.6" />
+        {/* Santa: coat with a belt, beard, head, hat with its bobble trailing back, arm raised to the reins */}
+        <path d="M49 46C45 32 50 22 61 21 72 20 79 28 77 46Z" />
+        <path d="M50 37 77 36" fill="none" stroke="var(--kd-ny-card, #1a3768)" strokeWidth="1.4" />
+        <circle cx="64" cy="14" r="6.2" />
+        <path d="M59 15C58 23 63 29 70 25 73 21 72 16 69 15Z" />
+        <path d="M56.5 11.5H71.5V9H56.5Z" strokeWidth="1.4" />
+        <path d="M57 9.5C58 3.5 64 1.5 70 5 66 3 58 3 51 7.5L49.5 11Z" />
+        <circle cx="48.5" cy="11.5" r="2.8" />
+        <path d="M71 30C78 28 85 27 91 25.5" fill="none" strokeWidth="4.4" />
+        <circle cx="92.5" cy="25.5" r="3" />
+        {/* the sleigh: body with a scrolled back and a curled front, two struts and the runner */}
+        <path d="M10 54C10 46 16 42 24 44H98C106 44 110 48 110 54V61C110 69 102 73 94 73H30C18 73 10 66 10 54Z" />
+        <path d="M24 44C18 31 5 31 5 41 5 47 12 49 15 45" fill="none" strokeWidth="3.2" />
+        <path d="M110 54C118 52 122 46 118 41.5 115 38.5 110.5 41 112.5 44.5" fill="none" strokeWidth="3.2" />
+        <path d="M18 60C30 64 80 64 104 60" fill="none" stroke="var(--kd-ny-card, #1a3768)" strokeWidth="1.2" />
+        <path d="M32 73 30 84M62 73V85M92 73 94 84" fill="none" strokeWidth="2.6" />
+        <path d="M8 84C20 88 92 88 114 84 126 82 132 74 128 68 125 64 119.5 66 121.5 70" fill="none" strokeWidth="3.4" />
+      </g>
+    </svg>
   );
 }

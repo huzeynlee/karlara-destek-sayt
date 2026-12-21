@@ -5,7 +5,9 @@ import { ListChips as ListChips_b888a7b8fb9094bb2a2754fed1294359 } from '../../.
 import { FocusPicker as FocusPicker_0152ecfcd5f83cec456e373b449ab75c } from '../../../payload/components/FocusPicker'
 import { ReplyLinks as ReplyLinks_786726f9897d4aa72efa3788422ac26d } from '../../../payload/components/ReplyLinks'
 import { HandledCell as HandledCell_52c8d9737a7daab05c778f4d95f19a57 } from '../../../payload/components/HandledCell'
+import { UserCell as UserCell_670114ee895e71961ab512018dffc370 } from '../../../payload/components/UserCell'
 import { AvatarPicker as AvatarPicker_6964e27520ac66f602577ab6e4f10302 } from '../../../payload/components/AvatarPicker'
+import { RoleCell as RoleCell_670114ee895e71961ab512018dffc370 } from '../../../payload/components/UserCell'
 import { Avatar as Avatar_8820ca9d939972e77c74bbc4d9d8755f } from '../../../payload/components/Avatar'
 import { Icon as Icon_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
 import { Logo as Logo_9abc6a0eda54972459e8ec55822fafb2 } from '../../../payload/components/Brand'
@@ -25,7 +27,9 @@ export const importMap = {
   "/payload/components/FocusPicker#FocusPicker": FocusPicker_0152ecfcd5f83cec456e373b449ab75c,
   "/payload/components/ReplyLinks#ReplyLinks": ReplyLinks_786726f9897d4aa72efa3788422ac26d,
   "/payload/components/HandledCell#HandledCell": HandledCell_52c8d9737a7daab05c778f4d95f19a57,
+  "/payload/components/UserCell#UserCell": UserCell_670114ee895e71961ab512018dffc370,
   "/payload/components/AvatarPicker#AvatarPicker": AvatarPicker_6964e27520ac66f602577ab6e4f10302,
+  "/payload/components/UserCell#RoleCell": RoleCell_670114ee895e71961ab512018dffc370,
   "/payload/components/Avatar#Avatar": Avatar_8820ca9d939972e77c74bbc4d9d8755f,
   "/payload/components/Brand#Icon": Icon_9abc6a0eda54972459e8ec55822fafb2,
   "/payload/components/Brand#Logo": Logo_9abc6a0eda54972459e8ec55822fafb2,

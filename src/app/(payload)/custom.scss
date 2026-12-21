@@ -437,6 +437,27 @@ html[data-theme='dark'] .kd-overview__lang { color: rgb(255, 214, 140); }
 .kd-nav__link[aria-current='page'] { background: var(--kd-current); color: var(--kd-accent); font-weight: 600; box-shadow: var(--kd-current-ring); }
 .kd-nav__link[aria-current='page'] svg { color: var(--kd-accent); }
 .kd-nav__link--out { margin-top: 14px; }
+/* Up to 768px the menu covers the whole screen (Payload). A single column of short links would leave the
+   right half empty, so there the sections become tiles in a grid: two columns on a phone, three or more as
+   the screen widens. Home and "Open site" stay full rows; each group's name starts a new row. */
+@media (max-width: 768px) {
+  .kd-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; width: 100%; align-self: stretch; }
+  .kd-nav__group { display: contents; }
+  .kd-nav__label { grid-column: 1 / -1; margin-top: 14px; padding: 0 4px; }
+  .kd-nav > .kd-nav__link { grid-column: 1 / -1; min-height: 48px; padding: 0 14px; }
+  .kd-nav__group .kd-nav__link {
+    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
+    min-height: 84px; padding: 14px; border-radius: 16px; line-height: 1.25;
+    background: var(--kd-hover); box-shadow: inset 0 0 0 1px rgba(131, 213, 232, 0.12);
+  }
+  .kd-nav__group .kd-nav__link svg { width: 22px; height: 22px; }
+  .kd-nav__link--out { margin-top: 6px; }
+}
+/* Two columns on a phone: a group's last tile, when it would stand alone, takes the whole row (the group's
+   name is the first child, so an odd number of tiles ends on an even child) */
+@media (max-width: 469px) {
+  .kd-nav__group .kd-nav__link:last-child:nth-child(even) { grid-column: 1 / -1; min-height: 56px; flex-direction: row; align-items: center; justify-content: flex-start; }
+}
 
 /* ---- Translation status in the editing sidebar (src/payload/components/TranslationStatus.tsx) ---- */
 .kd-translations {
@@ -827,7 +848,32 @@ html[data-kd-newyear]:not([data-kd-special]) .kd-welcome__intro {
   color: transparent; -webkit-text-stroke: 1.5px rgba(255, 214, 120, 0.55);
   background: linear-gradient(180deg, rgba(255, 214, 120, 0.28), rgba(255, 214, 120, 0)); -webkit-background-clip: text; background-clip: text;
 }
-.kd-welcome__intro > :not(.kd-ny__garland):not(.kd-ny__year):not(.kd-ny__fireworks) { position: relative; z-index: 1; }
+.kd-welcome__intro > :not(.kd-ny__garland):not(.kd-ny__year):not(.kd-ny__fireworks):not(.kd-ny__sky) { position: relative; z-index: 1; }
+/* The moon over the year, and Santa's sleigh crossing it as a silhouette (NewYear.tsx Sleigh), gently rising and
+   falling in the air. Transform only; still with reduced motion; left out where the card is narrow. */
+.kd-ny__sky { position: absolute; top: 20px; right: 60px; width: 360px; height: 150px; pointer-events: none; }
+.kd-ny__moon {
+  position: absolute; top: -6px; right: 30px; width: 150px; height: 150px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 38%, #fff8e1 0%, #f6e7b8 45%, #e8d08e 100%);
+  box-shadow: 0 0 40px 10px rgba(255, 226, 150, 0.28), 0 0 120px 40px rgba(255, 214, 120, 0.12); opacity: 0.92;
+}
+.kd-ny__sleigh {
+  position: absolute; left: 0; top: 30px; width: 330px; height: auto; color: #08172f; transform-origin: 75% 55%;
+  --kd-ny-card: #f3e2ac; /* fine lines drawn in the moon's colour, read as gaps in the silhouette */
+  filter: drop-shadow(0 0 1.5px rgba(255, 226, 150, 0.45)); /* a thin rim of moonlight, so it reads off the moon too */
+  animation: kd-ny-sleigh 7s ease-in-out infinite alternate;
+}
+@keyframes kd-ny-sleigh {
+  from { transform: translate(0, 4px) rotate(6deg); }
+  to { transform: translate(-16px, -8px) rotate(2deg); }
+}
+/* Narrow cards have no free corner: there the moon and sleigh sit smaller in the top right corner, faded,
+   behind the text (the text keeps its z-index 1 above them), so the card stays as short as before */
+@media (max-width: 1000px) {
+  .kd-ny__sky { top: 34px; right: 6px; width: 230px; height: 90px; opacity: 0.45; }
+  .kd-ny__moon { top: 0; right: 14px; width: 70px; height: 70px; }
+  .kd-ny__sleigh { left: auto; right: 18px; top: 14px; width: 220px; }
+}
 .kd-ny {
   display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 14px; border-radius: 999px;
   background: rgba(255, 214, 120, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 214, 120, 0.45); color: #fff; font-weight: 700;
@@ -892,7 +938,28 @@ html[data-kd-newyear] .kd-tile-card:hover .kd-tile-card__icon::before { transfor
 
 @media (prefers-reduced-motion: reduce) {
   .kd-ny__fireworks { display: none; }
+  .kd-ny__sleigh { animation: none; transform: rotate(4deg); }
 }
 /* ===== end New Year theme ===== */
 
-
+/* ===== Users list: the team at a glance (components/UserCell) ===== */
+.kd-user-cell { display: inline-flex; align-items: center; gap: 14px; min-width: 0; color: inherit; text-decoration: none; }
+a.kd-user-cell:hover .kd-user-cell__name { text-decoration: underline; text-underline-offset: 3px; }
+a.kd-user-cell:focus-visible { outline: 2px solid var(--theme-success-500, #319ed0); outline-offset: 4px; border-radius: 12px; }
+.kd-user-cell__avatar {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 2px var(--theme-elevation-0), 0 0 0 3.5px rgba(49, 158, 208, 0.55);
+}
+.kd-user-cell__avatar img, .kd-user-cell__avatar svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kd-user-cell__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.kd-user-cell__name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd-user-cell__email { font-size: 0.86em; color: var(--theme-elevation-600); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd-role {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 0.86em; font-weight: 600;
+  background: rgba(49, 158, 208, 0.14); color: var(--theme-elevation-800); box-shadow: inset 0 0 0 1px rgba(49, 158, 208, 0.35);
+}
+.kd-role::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #319ed0; }
+.kd-role[data-role='admin'] { background: rgba(255, 196, 80, 0.14); box-shadow: inset 0 0 0 1px rgba(214, 160, 40, 0.45); }
+.kd-role[data-role='admin']::before { background: #e0a526; }
+.collection-list--users .table td { vertical-align: middle; }
+/* ===== end users list ===== */

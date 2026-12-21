@@ -12,7 +12,13 @@ export const Users: CollectionConfig = {
     tokenExpiration: 8 * 60 * 60,
     cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' },
   },
-  admin: { useAsTitle: 'email', group: { az: 'Sistem', en: 'System', ru: 'Система' } },
+  admin: {
+    useAsTitle: 'email',
+    // The team at a glance: photo, name and e-mail in one column (components/UserCell), the role as a badge
+    defaultColumns: ['name', 'role'],
+    listSearchableFields: ['name', 'email'],
+    group: { az: 'Sistem', en: 'System', ru: 'Система' },
+  },
   access: {
     // Only administrators add accounts. The very first one comes from Payload's own "create first user"
     // screen on /admin, which works only while there are no users; the hook below makes it the administrator.
@@ -23,7 +29,7 @@ export const Users: CollectionConfig = {
     delete: adminOnly,
   },
   fields: [
-    { name: 'name', type: 'text', label: { az: 'Ad', en: 'Name', ru: 'Имя' } },
+    { name: 'name', type: 'text', label: { az: 'Ad', en: 'Name', ru: 'Имя' }, admin: { components: { Cell: '/payload/components/UserCell#UserCell' } } },
     {
       // Own photo (collection Avatars: private, the user's own uploads only), shown in the top bar
       name: 'photo',
@@ -51,8 +57,8 @@ export const Users: CollectionConfig = {
         { value: 'editor', label: { az: 'Redaktor', en: 'Editor', ru: 'Редактор' } },
       ],
       access: { update: adminField },
-      // Not on the "create first user" screen: that account always becomes the administrator
-      admin: { condition: (_data, _sibling, { user }) => Boolean(user) },
+      // Not on the "create first user" screen: that account always becomes the administrator. In the list: a badge.
+      admin: { condition: (_data, _sibling, { user }) => Boolean(user), components: { Cell: '/payload/components/UserCell#RoleCell' } },
     },
   ],
   hooks: {
