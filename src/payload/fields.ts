@@ -118,7 +118,7 @@ export function slugify(input: string) {
  * Address on the site (lowercase Latin letters, digits and "-"). Left empty, it is made from the title
  * (`from`); if another item already has it, "-2", "-3"… is added (so duplicating an item works too).
  */
-export const slugField = (path: string, from = 'title'): Field => ({
+export const slugField = (path: string, from = 'title', at = path.includes('#') ? path : `${path}/`): Field => ({
   name: 'slug',
   type: 'text',
   unique: true,
@@ -127,9 +127,9 @@ export const slugField = (path: string, from = 'title'): Field => ({
   admin: {
     position: 'sidebar',
     description: t(
-      `Boş buraxın: başlıqdan özü yaranır. Saytdakı ünvan: ${path}/<slug>.`,
-      `Leave empty to make it from the title. The address on the site: ${path}/<slug>.`,
-      `Оставьте пустым: адрес создастся из заголовка. На сайте: ${path}/<slug>.`,
+      `Boş buraxın: başlıqdan özü yaranır. Saytdakı ünvan: ${at}<slug>.`,
+      `Leave empty to make it from the title. The address on the site: ${at}<slug>.`,
+      `Оставьте пустым: адрес создастся из заголовка. На сайте: ${at}<slug>.`,
     ),
   },
   validate: (v: unknown) => !v || (typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)) || 'a-z, 0-9, -',

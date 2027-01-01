@@ -26,14 +26,14 @@ export function MissionStatement({ narrative, mission }: { narrative: string; mi
     <section id="missiya" aria-labelledby="missiya-title" className="section relative">
       <div className="wrap">
         <div className="grid-12 gap-y-8">
-          <div className="col-span-4 md:col-span-2">
-            <h2 id="missiya-title" className="kicker font-sans">{t.home.missionKicker}</h2>
+          <div className="col-span-4 md:col-span-8 lg:col-span-3">
+            <h2 id="missiya-title" className="font-display text-h3 font-bold tracking-tightish text-ocean lg:mt-1.5">{t.home.missionKicker}</h2>
           </div>
-          <div className="col-span-4 md:col-span-6 lg:col-span-10">
+          <div className="col-span-4 md:col-span-8 lg:col-span-9">
             <p ref={ref} className="font-display font-semibold text-[clamp(1.5rem,1.05rem+1.7vw,2.5rem)] leading-[1.18] tracking-tightish text-ink">
               {ok ? words.map((w, i) => <Word key={i} word={w} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} />) : narrative}
             </p>
-            <p className="mt-8 max-w-[52ch] text-lead text-ink-soft">
+            <p className="mt-8 max-w-[54ch] text-[clamp(1.125rem,1.02rem+0.45vw,1.375rem)] leading-normal text-ink-soft">
               {t.home.missionOfficial} <strong className="font-semibold text-ink">{mission.toLowerCase()}</strong>.{' '}
               <Link href="/haqqimizda" className="link">{t.home.missionMore}</Link>
             </p>

@@ -28,7 +28,32 @@ export const Projects: CollectionConfig = {
     paragraphs('body', t('Mətn', 'Text', 'Текст')),
     text('period', t('Dövr', 'Period', 'Период'), { description: t('Məsələn: "2019 – bu gün".', 'For example "2019 – today".', 'Например: «2019 – наши дни».') }),
     text('role', t('Birliyin rolu', 'The Association’s role', 'Роль объединения')),
-    lines('partners', t('Tərəfdaşlar', 'Partners', 'Партнёры'), t('Tərəfdaş', 'Partner', 'Партнёр')),
+    {
+      // Chosen from the partners list, so a name or logo changed there changes on the project page too
+      name: 'partnerOrgs',
+      type: 'relationship',
+      relationTo: 'partners',
+      hasMany: true,
+      label: t('Tərəfdaşlar (siyahıdan)', 'Partners (from the list)', 'Партнёры (из списка)'),
+      admin: {
+        isSortable: true,
+        description: t(
+          'Adı və loqonu “Tərəfdaşlar” bölməsində dəyişin: burada və bütün saytda özü yenilənir.',
+          'Change the name and logo under "Partners": they update here and everywhere on the site.',
+          'Название и логотип меняются в разделе «Партнёры»: здесь и на всём сайте они обновятся сами.',
+        ),
+      },
+    },
+    {
+      ...lines('partners', t('Digər adlar (siyahıda olmayanlar)', 'Other names (not in the list)', 'Другие названия (которых нет в списке)'), t('Ad', 'Name', 'Название')),
+      admin: {
+        description: t(
+          'Yalnız “Tərəfdaşlar” siyahısında olmayan qurumlar üçün. Boş qala bilər.',
+          'Only for organisations that are not in the "Partners" list. May stay empty.',
+          'Только для организаций, которых нет в списке «Партнёры». Можно не заполнять.',
+        ),
+      },
+    } as Field,
     image('cover', t('Üz şəkli', 'Cover image', 'Обложка'), true),
     { name: 'gallery', type: 'upload', relationTo: 'media', hasMany: true, label: t('Qalereya', 'Gallery', 'Галерея') },
     {
@@ -75,7 +100,7 @@ export const Projects: CollectionConfig = {
     orderField,
     statusField,
     sourcesField,
-  ], [{ label: t('Əsas', 'Main', 'Основное'), fields: ['subtitle', 'summary', 'period', 'role', 'partners', 'externalUrl'] }, { label: t('Mətn', 'Text', 'Текст'), fields: ['body'] }, { label: t('Şəkillər', 'Images', 'Изображения'), fields: ['cover', 'gallery'] }, { label: t('Yol xəritəsi', 'Roadmap', 'Дорожная карта'), fields: ['milestones'] }, { label: t('Rəqəmlər', 'Facts', 'Факты'), fields: ['facts'] }, { label: t('Mənbələr', 'Sources', 'Источники'), fields: ['sources'] }]),
+  ], [{ label: t('Əsas', 'Main', 'Основное'), fields: ['subtitle', 'summary', 'period', 'role', 'partnerOrgs', 'partners', 'externalUrl'] }, { label: t('Mətn', 'Text', 'Текст'), fields: ['body'] }, { label: t('Şəkillər', 'Images', 'Изображения'), fields: ['cover', 'gallery'] }, { label: t('Yol xəritəsi', 'Roadmap', 'Дорожная карта'), fields: ['milestones'] }, { label: t('Rəqəmlər', 'Facts', 'Факты'), fields: ['facts'] }, { label: t('Mənbələr', 'Sources', 'Источники'), fields: ['sources'] }]),
   hooks,
 };
 
@@ -123,15 +148,43 @@ export const Activities: CollectionConfig = {
   hooks,
 };
 
+const partnerSwitch = '/payload/components/PartnerCells#PartnerSwitchCell';
+
+/** The one list of partners and sponsors: the home page, /terefdaslar, /haqqimizda and the project pages all read it */
 export const Partners: CollectionConfig = {
   slug: 'partners',
   labels: { singular: t('Tərəfdaş', 'Partner', 'Партнёр'), plural: t('Tərəfdaşlar', 'Partners', 'Партнёры') },
-  admin: { listSearchableFields: ['name', 'summary', 'short'], group: content, useAsTitle: 'name', defaultColumns: ['name', 'group', 'onHome', 'order'], preview: previewAt('/terefdaslar') },
-  access,
+  admin: { listSearchableFields: ['name', 'summary', 'short'], group: content, useAsTitle: 'name', defaultColumns: ['name', 'onHome', 'onAbout', 'hidden', 'group', 'order'], pagination: { defaultLimit: 50 }, preview: previewAt((doc) => (doc.slug && !doc.hidden ? `/terefdaslar#pr-${doc.slug}` : '/terefdaslar')) },
+  // Hidden ones ("Saytda gizlət") are for the signed-in only, in the API too
+  access: { ...access, read: ({ req }) => (req.user ? true : { hidden: { not_equals: true } }) },
   defaultSort: 'order',
   fields: withTabs([
     translationStatus('name'),
-    text('name', t('Ad', 'Name', 'Название')),
+    // In the list: the logo (or initials) with the name (components/PartnerCells)
+    {
+      ...text('name', t('Ad', 'Name', 'Название')),
+      admin: {
+        description: t(
+          'Hər dilin öz adı var: adı dəyişəndə yuxarıdakı “Dil” menyusundan English və Русский seçib orada da dəyişin.',
+          'Each language has its own name: after a change here, switch to the other languages in the menu above and change it there too.',
+          'У каждого языка своё название: изменив его здесь, выберите в меню «Язык» другие языки и измените его и там.',
+        ),
+        components: { Cell: '/payload/components/PartnerCells#PartnerNameCell' },
+      },
+    } as Field,
+    {
+      name: 'logo',
+      type: 'upload',
+      relationTo: 'media',
+      label: t('Loqo', 'Logo', 'Логотип'),
+      admin: {
+        description: t(
+          'PNG və ya SVG, şəffaf və ya ağ fonda, eni ən azı 400 piksel. Saytda ağ lövhənin üstündə görünür, ona görə ağ rəngli loqo yaramır. Boş olduqda adın baş hərfləri göstərilir.',
+          'PNG or SVG on a transparent or white ground, at least 400 px wide. The site shows it on a white plate, so a white logo will not be visible. When empty, the initials of the name show.',
+          'PNG или SVG на прозрачном или белом фоне, шириной не меньше 400 пикселей. На сайте логотип стоит на белой плашке, поэтому белый логотип не подойдёт. Если поле пустое, показываются первые буквы названия.',
+        ),
+      },
+    },
     textarea('summary', t('Birliklə nə edir', 'What it does with the Association', 'Что делает с объединением')),
     text('short', t('Qısa (ana səhifə)', 'Short (home page)', 'Кратко (главная)'), { required: false, description: t('Məsələn sponsorun nəyi maliyyələşdirdiyi.', 'E.g. what a sponsor funded.', 'Например, что профинансировал спонсор.') }),
     {
@@ -146,7 +199,7 @@ export const Partners: CollectionConfig = {
       ],
     },
     { name: 'url', type: 'text', label: t('Sayt', 'Website', 'Сайт') },
-    slugField('/terefdaslar#', 'name'),
+    slugField('/terefdaslar#pr-', 'name'),
     {
       name: 'group',
       type: 'select',
@@ -155,17 +208,46 @@ export const Partners: CollectionConfig = {
       admin: { position: 'sidebar' },
       options: [
         { value: 'sponsor', label: t('Sponsor', 'Sponsor', 'Спонсор') },
+        { value: 'company', label: t('Şirkətlər', 'Companies', 'Компании') },
         { value: 'education', label: t('Təhsil və elm', 'Education and science', 'Образование и наука') },
         { value: 'state', label: t('Dövlət qurumları', 'State bodies', 'Госорганы') },
         { value: 'sport', label: t('İdman', 'Sport', 'Спорт') },
         { value: 'ngo', label: t('İctimai birliklər', 'NGOs', 'Общественные объединения') },
       ],
     },
-    { name: 'onHome', type: 'checkbox', label: t('Ana səhifədə göstər', 'Show on the home page', 'Показывать на главной'), admin: { position: 'sidebar' } },
+    // Where the partner shows. In the list these three columns are one-click switches (components/PartnerCells)
+    {
+      name: 'onHome',
+      type: 'checkbox',
+      label: t('Ana səhifədə göstər', 'Show on the home page', 'Показывать на главной'),
+      admin: {
+        position: 'sidebar',
+        description: t('Sponsorlar kartda, digərləri adlar sırasında görünür.', 'Sponsors show as cards, the others in the row of names.', 'Спонсоры показаны карточками, остальные — в ряду названий.'),
+        components: { Cell: partnerSwitch },
+      },
+    },
+    {
+      name: 'onAbout',
+      type: 'checkbox',
+      defaultValue: true,
+      label: t('Haqqımızda səhifəsində göstər', 'Show on the About page', 'Показывать на странице «О нас»'),
+      admin: { position: 'sidebar', components: { Cell: partnerSwitch } },
+    },
+    {
+      name: 'hidden',
+      type: 'checkbox',
+      defaultValue: false,
+      label: t('Saytda gizlət', 'Hide on the site', 'Скрыть на сайте'),
+      admin: {
+        position: 'sidebar',
+        description: t('Silmədən bütün səhifələrdən götürür, layihələr də daxil olmaqla.', 'Takes it off every page, projects included, without deleting it.', 'Убирает со всех страниц, включая проекты, но не удаляет.'),
+        components: { Cell: partnerSwitch },
+      },
+    },
     orderField,
     statusField,
     sourcesField,
-  ], [{ label: t('Əsas', 'Main', 'Основное'), fields: ['summary', 'short', 'url'] }, { label: t('Əməkdaşlıq tarixçəsi', 'Cooperation history', 'История сотрудничества'), fields: ['highlights'] }, { label: t('Mənbələr', 'Sources', 'Источники'), fields: ['sources'] }]),
+  ], [{ label: t('Əsas', 'Main', 'Основное'), fields: ['logo', 'summary', 'short', 'url'] }, { label: t('Əməkdaşlıq tarixçəsi', 'Cooperation history', 'История сотрудничества'), fields: ['highlights'] }, { label: t('Mənbələr', 'Sources', 'Источники'), fields: ['sources'] }]),
   hooks,
 };
 

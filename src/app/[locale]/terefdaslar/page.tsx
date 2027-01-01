@@ -2,31 +2,65 @@ import Link from '@/i18n/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PageHero } from '@/components/ui/PageHero';
 import { SourceList } from '@/components/ui/SourceList';
+import { PartnerLogo } from '@/components/ui/PartnerLogo';
 import { RevealText } from '@/components/motion/RevealText';
 import { PrintField } from '@/components/motion/PrintField';
 import { getPartners } from '@/lib/content';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { pageMetadata } from '@/lib/seo';
+import { cx } from '@/lib/format';
 import type { PartnerGroup, PartnerOrg } from '@/content/types';
 import { StableT } from '@/components/ui/StableT';
 import { getT, resolveLocale, type LocaleParams } from '@/i18n/server';
+import { az } from '@/i18n/az';
+import { en } from '@/i18n/en';
+import { ru } from '@/i18n/ru';
 
 export async function generateMetadata({ params }: LocaleParams) {
   const locale = await resolveLocale(params);
   const t = getT();
-  return pageMetadata({ title: t.partners.title, description: t.partners.metaDescription, path: '/terefdaslar' });
+  // The built-in description names partners, which the admin panel may since have renamed, hidden or deleted: unless the
+  // text itself was edited there (Sayt yazıları), the names come from the list, as many as a search result shows
+  const edited = t.partners.metaDescription !== { az, en, ru }[locale].partners.metaDescription;
+  let description = t.partners.metaDescription;
+  if (!edited) {
+    const names = (await getPartners(locale)).map((p) => p.name);
+    const count = names.findIndex((_, i) => names.slice(0, i + 1).join(', ').length > 90);
+    const shown = names.slice(0, count < 0 ? names.length : Math.max(1, count));
+    description = [shown.length > 0 && `${t.partners.title}: ${shown.join(', ')}.`, t.partners.homeLead].filter(Boolean).join(' ');
+  }
+  return pageMetadata({ title: t.partners.title, description, path: '/terefdaslar' });
 }
-const partnerGroups: Exclude<PartnerGroup, 'sponsor'>[] = ['education', 'state', 'sport', 'ngo'];
+const partnerGroups: Exclude<PartnerGroup, 'sponsor'>[] = ['company', 'education', 'state', 'sport', 'ngo'];
 
 function NameLink({ p, className }: { p: PartnerOrg; className?: string }) {
   const ext = <span className="sr-only">{getT().common.newWindow}</span>;
   if (!p.url) return <span className={className}>{p.name}</span>;
+  // The arrow runs in the text, so after a name on two lines it follows the last word
   return (
-    <a href={p.url} target="_blank" rel="noopener noreferrer" className={`group inline-flex items-start gap-2 ${className ?? ''}`}>
-      <span className="draw-line pb-0.5">{p.name}</span>
-      <ArrowUpRight size={18} aria-hidden className="mt-1 shrink-0 opacity-70" />
+    <a href={p.url} target="_blank" rel="noopener noreferrer" className={`group -my-3 inline-block max-w-full py-3 ${className ?? ''}`}>
+      <span className="draw-line pb-0.5">{p.name}</span>{'\u00a0'}
+      <ArrowUpRight size={18} aria-hidden className="inline opacity-70" />
       {ext}
     </a>
+  );
+}
+
+/** Each partner has its own address on the page: "Saytda bax" in the admin panel leads there */
+const anchor = (p: PartnerOrg) => `pr-${p.slug}`;
+
+/** Dated steps of the cooperation: the year, then what was done */
+function History({ p, tone, className }: { p: PartnerOrg; tone?: 'dark'; className?: string }) {
+  const dark = tone === 'dark';
+  return (
+    <ol className={cx('space-y-2.5', className)}>
+      {p.highlights.map((h) => (
+        <li key={h.dateLabel + h.text} className="grid grid-cols-[minmax(3rem,auto)_minmax(0,1fr)] gap-3 text-body-sm">
+          <span className={cx('font-display font-semibold', dark ? 'text-sky' : 'text-ocean')}>{h.dateLabel}</span>
+          <span className={dark ? 'text-white/85' : 'text-ink-soft'}>{h.text}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -48,71 +82,67 @@ export default async function PartnersPage({ params }: LocaleParams) {
       <PageHero title={t.partners.title} lead={t.partners.lead} crumbs={[{ label: t.partners.title }]} />
 
       {/* Sponsors: the organisations that funded the work, each with its own dated story */}
-      <section aria-labelledby="sponsors" className="ground-deep relative isolate overflow-hidden text-white">
-        <PrintField variant="corner" className="absolute inset-0 -z-10 opacity-50" />
-        <div className="wrap section relative">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <RevealText as="h2" id="sponsors" text={t.partners.sponsorsTitle} className="text-h2 tracking-display text-white" />
-            <p className="max-w-[40ch] text-body text-sky">{t.partners.sponsorsLead}</p>
-          </div>
+      {sponsors.length > 0 && (
+        <section aria-labelledby="sponsors" className="ground-deep relative isolate overflow-hidden text-white">
+          <PrintField variant="corner" className="absolute inset-0 -z-10 opacity-50" />
+          <div className="wrap section relative">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <RevealText as="h2" id="sponsors" text={t.partners.sponsorsTitle} className="text-h2 tracking-display text-white" />
+              <p className="max-w-[40ch] text-body text-sky">{t.partners.sponsorsLead}</p>
+            </div>
 
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-lg bg-white/15 lg:grid-cols-3">
-            {sponsors.map((p) => (
-              <li key={p.slug} className="flex flex-col bg-navy-950/60 p-7 backdrop-blur-[2px] md:p-9">
-                <p className="text-body-sm font-semibold text-sky">{t.partners.groups.sponsor}</p>
-                {/* Names are long in RU/EN («Региональное»): h3 size until the cards are wide enough, so no word overflows */}
-                <h3 className="mt-4 hyphens-auto break-words font-display text-h3 font-bold leading-tight tracking-display text-white 2xl:text-h2">
-                  <NameLink p={p} />
-                </h3>
-                <p className="mt-5 text-body text-white/80">{p.summary}</p>
-                <ol className="mt-8 space-y-3 border-t border-white/15 pt-6">
-                  {p.highlights.map((h) => (
-                    <li key={h.dateLabel + h.text} className="grid grid-cols-[3.5rem_1fr] gap-3 text-body-sm">
-                      <span className="font-display font-semibold text-sky">{h.dateLabel}</span>
-                      <span className="text-white/85">{h.text}</span>
-                    </li>
-                  ))}
-                </ol>
-                <SourceList sources={p.sources} tone="dark" labelAs="p" className="mt-auto pt-8" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+            <ul className="mt-12 space-y-5">
+              {sponsors.map((p) => (
+                <li key={p.slug} id={anchor(p)} className="kd-sponsor p-6 md:p-8">
+                  <div className="kd-sponsor__head">
+                    <PartnerLogo org={p} size="lg" tone="dark" />
+                    {/* Names are long in RU/EN («Региональное»): hyphens and breaks keep every word inside the card */}
+                    <h3 className="hyphens-auto break-words font-display text-h3 font-bold leading-tight tracking-display text-white">
+                      <NameLink p={p} />
+                    </h3>
+                  </div>
+                  <p className={cx('whitespace-pre-line text-body text-white/80', !p.highlights.length && 'kd-sponsor__text--wide')}>{p.summary}</p>
+                  {p.highlights.length > 0 && <History p={p} tone="dark" className="kd-sponsor__side" />}
+                  <SourceList sources={p.sources} tone="dark" labelAs="p" className="kd-sponsor__foot kd-sources-foot" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Partners, grouped by kind */}
-      <section aria-labelledby="partners-list" className="section">
-        <div className="wrap">
-          <RevealText as="h2" id="partners-list" text={t.partners.partnersTitle} className="text-h2 tracking-display" />
-          <div className="mt-12 space-y-16">
-            {partnerGroups.map((g) => {
-              const items = all.filter((p) => p.group === g);
-              if (items.length === 0) return null;
-              return (
-                <div key={g} className="grid-12 gap-y-6">
-                  <h3 className="col-span-4 font-sans text-body font-semibold text-ocean md:col-span-8 lg:col-span-3">{t.partners.groups[g]}</h3>
-                  <ul className="col-span-4 divide-y divide-line border-y border-line md:col-span-8 lg:col-span-9">
-                    {items.map((p) => (
-                      <li key={p.slug} className="grid gap-3 py-7 md:grid-cols-12 md:gap-8">
-                        <h4 className="font-display text-h4 font-semibold text-navy md:col-span-5"><NameLink p={p} /></h4>
-                        <div className="md:col-span-7">
-                          <p className="text-body text-ink-soft">{p.summary}</p>
-                          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-body-sm text-ink-mute">
-                            {p.highlights.map((h) => (
-                              <span key={h.dateLabel + h.text}><span className="font-semibold text-ink">{h.dateLabel}</span> · {h.text}</span>
-                            ))}
-                          </p>
-                          <SourceList sources={p.sources} labelAs="p" className="mt-4" />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+      {all.length > sponsors.length && (
+        <section aria-labelledby="partners-list" className="section">
+          <div className="wrap">
+            <RevealText as="h2" id="partners-list" text={t.partners.partnersTitle} className="text-h2 tracking-display" />
+            <div className="mt-12 space-y-14">
+              {partnerGroups.map((g) => {
+                const items = all.filter((p) => p.group === g);
+                if (items.length === 0) return null;
+                return (
+                  <div key={g} className="grid-12 gap-y-5">
+                    <h3 className="col-span-4 font-sans text-body font-semibold text-ocean md:col-span-8 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-span-3 lg:self-start lg:pt-7">{t.partners.groups[g]}</h3>
+                    <ul className="col-span-4 space-y-4 md:col-span-8 lg:col-span-9">
+                      {items.map((p) => (
+                        <li key={p.slug} id={anchor(p)} className="kd-panel kd-partner p-6 md:p-7">
+                          <PartnerLogo org={p} />
+                          <div className={cx('kd-partner__text', !p.highlights.length && 'kd-partner__text--wide')}>
+                            <h4 className="hyphens-auto break-words font-display text-h4 font-semibold text-navy"><NameLink p={p} /></h4>
+                            <p className="mt-2 whitespace-pre-line text-body text-ink-soft">{p.summary}</p>
+                          </div>
+                          {p.highlights.length > 0 && <History p={p} className="kd-partner__side" />}
+                          <SourceList sources={p.sources} labelAs="p" className="kd-partner__foot kd-sources-foot border-t border-line pt-4" />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section aria-labelledby="partner-cta" className="section bg-ice">
         <div className="wrap flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">

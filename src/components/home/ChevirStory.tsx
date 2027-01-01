@@ -30,7 +30,7 @@ export function ChevirStory({ chevir }: { chevir: Platform }) {
           </div>
           <div className="col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:self-start lg:pt-10">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <a href={chevir.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary px-6">
+              <a href={chevir.url} target="_blank" rel="noopener noreferrer" className="btn btn-liquid px-6">
                 <StableT k="home.goChevir" />
                 <ArrowUpRight size={18} aria-hidden />
                 <span className="sr-only">{t.common.newWindow}</span>

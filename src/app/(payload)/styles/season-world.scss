@@ -1,0 +1,165 @@
+/*
+ * The "world" family of day themes (payload/season/scenes/world*.tsx): days of mourning and remembrance, and
+ * the awareness and children's days. Each day sets its own sky (--s-bg) and two accents; the objects are
+ * drawn in SVG. The sky is dark on the left, where the words are (white text keeps at least 4.5:1 there),
+ * and carries the day's light on the right. Motion is transform and opacity only, and every moving thing
+ * is drawn so that it looks finished when it stands still (reduced motion stops it, season.scss).
+ */
+
+/* The rule for the New Year decorations in custom.scss (.kd-welcome__intro > :not(...)) is stronger than the one
+   in season.scss and would put the scene in the text's flow: keep it a layer under the words */
+html[data-kd-season] .kd-welcome__intro > .kd-season__scene.kd-season__scene.kd-season__scene { position: absolute; z-index: 0; }
+
+.kd-s-w-pic { position: absolute; top: 0; right: 0; width: 48%; height: 100%; overflow: visible; }
+
+/* A flame breathes: a little taller, a little brighter */
+.kd-s-w-flame { transform-box: view-box; animation: kd-s-w-flame 4.6s calc(var(--i, 0) * -1.7s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-flame {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(0.97, 1.05) rotate(0.8deg); }
+  70% { transform: scale(1.02, 0.97) rotate(-0.6deg); }
+  100% { transform: scale(0.99, 1.03); }
+}
+/* Snow in the air of a winter scene: hanging more than falling */
+.kd-s-w-flakes i {
+  position: absolute; width: var(--z); height: var(--z); border-radius: 50%; background: #eef4ff; box-shadow: 0 0 4px rgba(214, 228, 255, 0.6);
+  animation: kd-s-w-hang calc(16s + var(--i) * 0.7s) calc(var(--i) * -2.3s) ease-in-out infinite alternate;
+}
+@keyframes kd-s-w-hang { from { transform: translate3d(-5px, -14px, 0); } to { transform: translate3d(7px, 22px, 0); } }
+
+/* ---- Solemn days ---- */
+html[data-kd-season='xocali'] {
+  --s-accent: #b9c8ee; --s-accent-2: #ffc274; --s-deep: rgb(7, 12, 28);
+  --s-bg: radial-gradient(46% 90% at 82% 62%, rgba(255, 186, 104, 0.2), transparent 70%), linear-gradient(180deg, rgba(4, 8, 20, 0.55), transparent 45%), linear-gradient(100deg, #070c1c, #0f1835 52%, #223058 78%, #2a3763);
+}
+html[data-kd-season='yanvar20'] {
+  --s-accent: #e8596a; --s-accent-2: #b9c9ea; --s-deep: rgb(6, 9, 15);
+  --s-bg: radial-gradient(60% 110% at 88% -10%, rgba(176, 200, 246, 0.42), transparent 70%), linear-gradient(100deg, #06090f, #0c1220 50%, #1a2540 80%, #243255);
+}
+html[data-kd-season='soyqirim'] {
+  --s-accent: #ffc27d; --s-accent-2: #e9a2a6; --s-deep: rgb(24, 10, 14);
+  --s-bg: radial-gradient(46% 120% at 80% 96%, rgba(226, 130, 70, 0.5), transparent 72%), linear-gradient(100deg, #12080d, #241019 50%, #3e1d24 80%, #4a2527);
+}
+html[data-kd-season='anim'] {
+  --s-accent: #ffc373; --s-accent-2: #c9d0ff; --s-deep: rgb(5, 7, 26);
+  --s-bg: radial-gradient(50% 80% at 82% 80%, rgba(120, 110, 220, 0.38), transparent 75%), linear-gradient(100deg, #05071a, #0b0f2e 50%, #171d50 82%, #1d2460);
+}
+
+/* ---- The Deaf community's days ---- */
+html[data-kd-season='esitme'] {
+  --s-accent: #ff8fb4; --s-accent-2: #ffd66b; --s-deep: rgb(16, 10, 48);
+  --s-bg: radial-gradient(56% 110% at 82% 66%, rgba(208, 62, 158, 0.55), transparent 72%), linear-gradient(100deg, #0e0a2e, #1a1148 48%, #3a1a6e 80%, #4b2280);
+}
+html[data-kd-season='isare-dilleri'] {
+  --s-accent: #2fd6ca; --s-accent-2: #ffc845; --s-deep: rgb(3, 32, 62);
+  --s-bg: radial-gradient(60% 130% at 90% 40%, rgba(45, 214, 205, 0.62), transparent 72%), linear-gradient(100deg, #04203f, #07375f 48%, #0a6f8c 80%, #0f8f9c);
+}
+html[data-kd-season='karlar-heftesi'] {
+  --s-accent: #45dcd6; --s-accent-2: #ffd98a; --s-deep: rgb(3, 12, 36);
+  --s-bg: radial-gradient(50% 90% at 84% 70%, rgba(36, 160, 200, 0.5), transparent 74%), linear-gradient(100deg, #030b20, #061a3e 50%, #0a2f63 82%, #0b3a73);
+}
+/* A ring that opens and fades into the still rings around it */
+.kd-s-w-rings circle { opacity: 0; animation: kd-s-w-ring 9s calc(var(--i) * -3s) ease-out infinite; }
+@keyframes kd-s-w-ring { from { opacity: 0.8; transform: scale(0.15); } to { opacity: 0; transform: scale(1.15); } }
+.kd-s-w-twinkle g { opacity: 0.9; animation: kd-s-w-dim 5.4s calc(var(--i) * -1.8s) ease-in-out infinite; }
+@keyframes kd-s-w-dim { 50% { opacity: 0.25; } }
+
+/* ---- Days of people together ---- */
+html[data-kd-season='usaqlar'] {
+  --s-accent: #ffd23f; --s-accent-2: #ff6fae; --s-deep: rgb(6, 36, 88);
+  --s-bg: linear-gradient(100deg, #0a3478, #0f4a98 46%, #1f7fca 62%, #3fa4e6 72%, #6cc6f5 88%, #a5e2fb);
+}
+html[data-kd-season='konulluler'] {
+  --s-accent: #ffb04a; --s-accent-2: #ff8a6c; --s-deep: rgb(16, 14, 50);
+  --s-bg: radial-gradient(54% 100% at 82% 84%, rgba(238, 116, 96, 0.62), transparent 74%), linear-gradient(100deg, #0f1033, #1f1a4d 48%, #4a2a6c 80%, #5c3474);
+}
+html[data-kd-season='elillik'] {
+  --s-accent: #b48be6; --s-accent-2: #ffcf7a; --s-deep: rgb(22, 12, 62);
+  --s-bg: radial-gradient(56% 120% at 90% 46%, rgba(244, 150, 110, 0.55), transparent 74%), linear-gradient(100deg, #180f42, #2a1a66 48%, #5a369a 80%, #7a479f);
+}
+/* Kites lean on the wind, boats ride the water, lanterns drift up a little and back */
+.kd-s-w-fly > g { animation: kd-s-w-fly 6.5s calc(var(--i) * -2.1s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-fly { from { transform: rotate(-2.6deg); } to { transform: rotate(2.8deg) translateY(-3px); } }
+.kd-s-w-bob > g { transform-box: fill-box; transform-origin: 50% 90%; animation: kd-s-w-bob 4.4s calc(var(--i) * -1.5s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-bob { from { transform: translateY(-2px) rotate(-2.5deg); } to { transform: translateY(3px) rotate(2.5deg); } }
+.kd-s-w-wave { animation: kd-s-w-wave 8s ease-in-out infinite alternate; }
+@keyframes kd-s-w-wave { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+.kd-s-w-lift > g { animation: kd-s-w-lift 9s calc(var(--i) * -3.4s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-lift { from { transform: translate(-3px, 6px); } to { transform: translate(4px, -8px); } }
+
+/* ---- Days of words and learning ---- */
+html[data-kd-season='ana-dili'] {
+  --s-accent: #ffd257; --s-accent-2: #7cc94a; --s-deep: rgb(3, 38, 40);
+  --s-bg: radial-gradient(56% 130% at 83% 40%, rgba(120, 196, 92, 0.6), transparent 74%), linear-gradient(100deg, #04282b, #0a4340 48%, #14705a 82%, #1a7f62);
+}
+html[data-kd-season='bilik'] {
+  --s-accent: #ffb02e; --s-accent-2: #ff7b3a; --s-deep: rgb(4, 30, 36);
+  --s-bg: radial-gradient(56% 120% at 86% 60%, rgba(56, 158, 150, 0.6), transparent 74%), linear-gradient(100deg, #062229, #0a353b 48%, #115c5d 82%, #146a68);
+}
+html[data-kd-season='muellim'] {
+  --s-accent: #ffc26a; --s-accent-2: #f4785a; --s-deep: rgb(36, 14, 12);
+  --s-bg: radial-gradient(60% 130% at 84% 30%, rgba(246, 152, 74, 0.75), transparent 76%), linear-gradient(100deg, #24100f, #431d17 46%, #8a4326 80%, #a8562d);
+}
+.kd-s-w-letter { font-size: 15px; font-weight: 800; letter-spacing: 0; }
+.kd-s-w-sway > g { animation: kd-s-w-sway 7s calc(var(--i) * -2.3s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-sway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.3deg); } }
+.kd-s-w-bell > g { animation: kd-s-w-bell 3.4s ease-in-out infinite alternate; }
+@keyframes kd-s-w-bell { from { transform: rotate(-3.2deg); } to { transform: rotate(3.2deg); } }
+.kd-s-w-leaves > g { transform-box: fill-box; transform-origin: 50% 50%; animation: kd-s-w-leaf 8s calc(var(--i) * -2.7s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-leaf { from { transform: translate(-7px, -12px) rotate(-22deg); } to { transform: translate(9px, 14px) rotate(26deg); } }
+.kd-s-w-curtain > g { animation: kd-s-w-curtain 9s calc(var(--i) * -4s) ease-in-out infinite alternate; }
+@keyframes kd-s-w-curtain { from { transform: skewX(-0.9deg); } to { transform: skewX(1.3deg); } }
+.kd-s-w-dawn ellipse { opacity: 0.6; animation: kd-s-w-dawn 6s ease-in-out infinite alternate; }
+@keyframes kd-s-w-dawn { from { opacity: 0.35; transform: scale(0.94); } to { opacity: 0.85; transform: scale(1.06); } }
+
+/* ---- Light layers behind the page (never on solemn days): a few slow things, faint enough to read over ---- */
+/* Payload paints <html>, so the page's own background stays on <body> and would cover the layer's z-index -1:
+   as its own stacking context, body paints first and the layer shows above it, still behind the cards */
+html[data-kd-season] body:has(.kd-season__ambient) { isolation: isolate; }
+.kd-s-w-drift i { position: absolute; left: var(--x); top: var(--y); width: calc(var(--z, 8px) * var(--k)); height: calc(var(--z, 8px) * var(--k)); animation: var(--d) calc(var(--i) * -3.7s) linear infinite; }
+.kd-s-w-drift svg { display: block; width: 100%; height: 100%; }
+.kd-s-w-drift--leaf i, .kd-s-w-drift--petal i { animation-name: kd-s-w-fall; }
+.kd-s-w-drift--bubble i, .kd-s-w-drift--spark i, .kd-s-w-drift--lantern i { animation-name: kd-s-w-rise; }
+@keyframes kd-s-w-fall {
+  from { transform: translate3d(0, calc(-12vh - var(--y)), 0) rotate(-40deg); }
+  50% { transform: translate3d(46px, calc(49vh - var(--y)), 0) rotate(70deg); }
+  to { transform: translate3d(-18px, calc(110vh - var(--y)), 0) rotate(200deg); }
+}
+@keyframes kd-s-w-rise {
+  from { transform: translate3d(0, calc(110vh - var(--y)), 0); }
+  50% { transform: translate3d(28px, calc(49vh - var(--y)), 0); }
+  to { transform: translate3d(-14px, calc(-12vh - var(--y)), 0); }
+}
+.kd-s-w-drift--leaf { --z: 24px; opacity: 0.5; }
+.kd-s-w-drift--lantern { --z: 30px; opacity: 0.5; }
+.kd-s-w-drift--petal i { --z: 13px; border-radius: 90% 12% 90% 30%; background: linear-gradient(135deg, #ffd3a0, #f0885e); opacity: 0.5; }
+.kd-s-w-drift--petal i:nth-child(3n) { background: linear-gradient(135deg, #ffd9e5, #ee7fa2); }
+.kd-s-w-drift--bubble i { --z: 26px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 255, 255, 0) 22%), radial-gradient(circle, rgba(120, 200, 255, 0) 55%, rgba(90, 180, 245, 0.35) 82%, rgba(255, 120, 190, 0.4) 100%); }
+.kd-s-w-drift--spark i { --z: 7px; border-radius: 50%; background: var(--s-accent); box-shadow: 0 0 10px var(--s-accent); opacity: 0.6; }
+.kd-s-w-drift--spark i:nth-child(3n) { background: var(--s-accent-2); box-shadow: 0 0 10px var(--s-accent-2); }
+.kd-s-w-drift--star i { --z: 6px; border-radius: 50%; background: #1fb5c4; box-shadow: 0 0 10px #3fdcd6; animation-name: kd-s-w-star; animation-duration: calc(var(--d) * 0.25); animation-timing-function: ease-in-out; }
+@keyframes kd-s-w-star { 0%, 100% { opacity: 0.65; transform: scale(1); } 50% { opacity: 0.15; transform: scale(0.6); } }
+.kd-s-w-drift--ring i { --z: 130px; margin: -60px 0 0 -60px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--s-accent), inset 0 0 24px color-mix(in srgb, var(--s-accent) 30%, transparent); opacity: 0.25; animation-name: kd-s-w-echo; animation-duration: calc(var(--d) * 0.4); animation-timing-function: ease-out; }
+.kd-s-w-drift--ring i:nth-child(even) { box-shadow: inset 0 0 0 1.5px var(--s-accent-2), inset 0 0 24px color-mix(in srgb, var(--s-accent-2) 30%, transparent); }
+@keyframes kd-s-w-echo { 0% { opacity: 0; transform: scale(0.2); } 25% { opacity: 0.4; } 100% { opacity: 0; transform: scale(1.5); } }
+html[data-theme='dark'] :is(.kd-s-w-drift--leaf, .kd-s-w-drift--lantern) { opacity: 0.38; }
+html[data-theme='dark'] .kd-s-w-drift--petal i { opacity: 0.36; }
+
+/* A veil in the day's darkest colour (--s-deep) lies between the picture and the words: thick where the words and
+   buttons are, clear to the right of them. On a wide card it only meets the picture's soft left edge */
+html[data-kd-season] .kd-welcome__intro:has(.kd-s-w-pic)::after { content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: linear-gradient(to right, color-mix(in srgb, var(--s-deep) 80%, transparent) 530px, transparent 700px); pointer-events: none; }
+/* On a narrow card part of the picture lies under the words, so the veil clears a little sooner */
+@media (max-width: 1000px) {
+  html[data-kd-season] .kd-welcome__intro:has(.kd-s-w-pic)::after { background: linear-gradient(to right, color-mix(in srgb, var(--s-deep) 84%, transparent) 480px, transparent 660px); }
+  html[data-kd-season] .kd-welcome__intro > .kd-season__scene:has(.kd-s-w-pic) { opacity: 0.9; }
+  .kd-s-w-pic { width: 84%; }
+}
+/* On a phone there is no room beside the words at all, so the picture gets a strip of its own under the buttons,
+   at full strength, and the card grows by that strip. What hangs from above (curtains, the bell's ribbon) ends
+   unseen where the veil is thickest */
+@media (max-width: 600px) {
+  html[data-kd-season] .kd-welcome__intro:has(.kd-s-w-pic) { padding-bottom: 142px; }
+  html[data-kd-season] .kd-welcome__intro > .kd-season__scene:has(.kd-s-w-pic) { opacity: 1; }
+  .kd-s-w-pic { width: 100%; }
+  html[data-kd-season] .kd-welcome__intro:has(.kd-s-w-pic)::after { background: linear-gradient(to top, transparent 92px, color-mix(in srgb, var(--s-deep) 90%, transparent) 142px, color-mix(in srgb, var(--s-deep) 97%, transparent) 190px, color-mix(in srgb, var(--s-deep) 97%, transparent) 285px, color-mix(in srgb, var(--s-deep) 72%, transparent)); }
+}

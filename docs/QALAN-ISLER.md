@@ -1,6 +1,6 @@
 # Karlara Dəstək saytı: qalan işlər
 
-Son yenilənmə: 21.12.2026 (axşam). Bu fayl saytın təhvilindən əvvəl görüləcək işlərin siyahısıdır.
+Son yenilənmə: 01.01.2027. Bu fayl saytın təhvilindən əvvəl görüləcək işlərin siyahısıdır.
 Evdə (orijinal `huzeynlee` hesabı ilə) Claude-dan kömək istəyəndə bu faylı ona göstərin.
 
 > **Claude üçün:** işə başlamazdan əvvəl bu faylı bütünlüklə oxu. "Bu gün əlavə olunanlar" nəyin harada olduğunu, "Seçim gələndə" bölməsi isə istifadəçi "X-i seçdik" deyəndə addım-addım nə ediləcəyini göstərir. İstifadəçiyə işi yenidən izah etdirmə. Ümumi qaydalar 5-ci bölmədədir.
@@ -86,6 +86,18 @@ Evdə (orijinal `huzeynlee` hesabı ilə) Claude-dan kömək istəyəndə bu fay
   - Miqrasiya `20261221_120710_drafts_history` əl ilə düzəldilib (Payload-un yaratdığı SQL sırası səhv idi); boş bazada irəli və geri sınanıb. Bütün mövcud xəbərlər "dərc olunmuş" qalır.
 - **Əyləncəli toxunuşlar** (6 təklifin hamısı seçildi): günün vaxtına görə salam kartı, hər bölmənin öz rəngi, günün ipucu, yavaş hərəkət edən fon işığı, şirin boş siyahılar, toxunuşa cavab verən düymələr (`components/DayGreeting.tsx`, `Welcome.tsx`, `custom.scss` → "Fun touches").
   - Deploy-da miqrasiyalar özü işləyir. Redaktorlardan biri sütunları özü dəyişibsə, yeni şəkil sütunu onda "Sütunlar" menyusundan açılır.
+
+## 01.01.2027-də əlavə olunanlar
+
+- **Şəkil redaktoru** (`src/payload/components/image-editor/`): Şəkillər və profil şəkli səhifəsində "Şəkli redaktə et": kəsmək (hazır nisbətlər, o cümlədən story 9:16), çevirmək, güzgü, düzləndirmək, işıq, kontrast, rəng, istilik. "Bu şəkli dəyiş" saytda həmin şəklin olduğu hər yerə təsir edir, "Yeni şəkil kimi saxla" əslinə toxunmur. Kəsim nöqtəsi şəkillə birlikdə köçür.
+- **Sosial media bölməsi** (`/sosial-media`, `src/payload/social/`): "Bu həftə", yaxınlaşan günlər, aylıq plan (paylaşımlar və story-lər), vəziyyət, mətni köçürmək. İllik plan koddadır (`social/plan/q1–q4.ts`, 201 ideya), bir düymə ilə istənilən ilə əlavə olunur, ikinci dəfə basanda təkrarlanmır.
+- **Özəl günlər təqvimi** (`src/payload/calendar/days.ts`, 41 gün, mənbələri ilə). Ramazan və Qurbanın rəsmi tarixi fərqli olsa, paneldə **Təqvim**-dən düzəldilir: tema, xatırlatma və paylaşılmamış postlar yeni tarixə keçir. 2029-dakı çərşənbə tarixləri o il yoxlanmalıdır.
+- **30 gün üçün panel teması** (`src/payload/season/`, `styles/season-*.scss`). Özü başlayır, özü bitir; baxmaq üçün panelin ünvanına `?kd-tema=novruz` (günün açarı). Matəm günlərində təbrik sözü və arxa fonda hərəkət yoxdur.
+- **Tərəfdaşlar bir yerdən idarə olunur:** ad, loqo, qrup ("Şirkətlər" yenidir), "Ana səhifədə göstər", "Haqqımızda səhifəsində göstər", "Saytda gizlət". Ana səhifə, /terefdaslar, /haqqimizda və layihə səhifələri eyni siyahını oxuyur. Hər dilin adı ayrıca dəyişdirilir; xəbər və tarixçə mətnlərinin içindəki adlar özü dəyişmir.
+- **Saytda:** "Missiyamız" yazısı böyüdü, kart üzərinə gələndə ox görünür, "Chevir-ə keçin" düyməsi Jestdili düyməsinin şüşə dizaynındadır, klaviatura fokusu şüşə düymə və kartlarda da görünür.
+- Miqrasiya `20270101_141130_panel_yenilikleri` (nüsxə bazada irəli, geri və yenidən irəli sınanıb).
+  - **Sonrakı miqrasiya lazımdır:** layihələrdə əl ilə yazılmış tərəfdaş adları hələ bazada qalır, çünki deploy zamanı köhnə versiya onları oxuyur. Bu versiya canlıya çıxandan sonra siyahıdakı tərəfdaşla üst-üstə düşən `projects_partners` sətirləri silinməlidir; o vaxta qədər tərəfdaşın adı dəyişsə, layihə səhifəsində iki dəfə görünər.
+  - **Canlıda bir dəfə əl ilə:** `/sosial-media` → "İllik planı əlavə et (2027)"; bp və AzeriCard-ı "Şirkətlər" qrupuna keçirmək; loqoları yükləmək.
 
 ## Seçim gələndə nə edilməli
 

@@ -6,9 +6,11 @@ import { NightNote } from './NightNote';
 import { DayGreeting } from './DayGreeting';
 import { Overview } from './Overview';
 import { LogoWave } from './LogoWave';
-import { SpecialDay } from './SpecialDay';
 import { Milestone } from './Milestone';
 import { NewYearGreeting } from './NewYear';
+import { Season } from '../season/Season';
+import { UpcomingDays } from '../social/UpcomingDays';
+import { readCalendar } from '../social/calendar.ts';
 
 /**
  * The admin dashboard (payload.config admin.components.beforeDashboard; Payload's own list of cards is
@@ -103,6 +105,8 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
   ) as Record<string, number>;
   const unread = (await payload.count({ collection: 'submissions', overrideAccess: true, where: { handled: { not_equals: true } } })).totalDocs;
 
+  const { fixes } = await readCalendar(payload);
+
   return (
     <section className="kd-welcome">
       <div className="kd-welcome__intro">
@@ -113,7 +117,8 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
         </h1>
         <p>{t.lead}</p>
         <NightNote lang={lang} />
-        <SpecialDay lang={lang} />
+        {/* Holidays and special days dress the card (payload/season); the New Year has its own look */}
+        <Season lang={lang} fixes={fixes} />
         <NewYearGreeting lang={lang} />
         <div className="kd-welcome__actions">
           <a className="kd-action kd-action--primary" href={`${admin}/collections/news/create`}>
@@ -135,6 +140,8 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
       <LogoWave lang={lang} />
 
       <GlobalSearch lang={lang} isAdmin={isAdmin} />
+
+      <UpcomingDays payload={payload} lang={lang} admin={admin} />
 
       {isAdmin && counts.news === 0 && (
         <a className="kd-welcome__notice" href="/api/seed">
@@ -172,7 +179,7 @@ export async function Welcome({ payload, i18n, user }: ServerProps) {
                   </span>
                 </a>
                 {s.collection && !s.noCreate && (
-                  <a className="kd-tile-card__new" href={`${admin}${s.href}/create`} aria-label={`${ui.create[lang]}: ${s.name[lang]}`}>
+                  <a className="kd-tile-card__new" href={`${admin}${s.docs ?? s.href}/create`} aria-label={`${ui.create[lang]}: ${s.name[lang]}`}>
                     <Plus size={16} aria-hidden /> {ui.create[lang]}
                   </a>
                 )}

@@ -14,6 +14,7 @@
  * Motion: transform and opacity only; with reduced motion the snow and the twinkling stop.
  * Styles: custom.scss (.kd-ny, .kd-snow, html[data-kd-newyear]).
  */
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -33,7 +34,7 @@ function previewOffset() {
   return offset;
 }
 
-/** The editor's clock (also used by SpecialDay) */
+/** The editor's clock (also used by season/Season) */
 export function clientToday() {
   return new Date(Date.now() + previewOffset());
 }
@@ -46,6 +47,9 @@ export function newYearOf(d: Date): number | null {
   if (m === 0 && date <= 5) return d.getFullYear();
   return null;
 }
+
+/** Another day's look is being previewed (?kd-tema=…, season/Season.tsx): the New Year steps aside */
+const usePreviewing = () => useSearchParams().has('kd-tema');
 
 const az = (n: number, unit: string) => `${n} ${unit}`;
 const text = {
@@ -73,13 +77,17 @@ const text = {
 const FLAKES = 28;
 
 export function NewYearSeason() {
+  const previewing = usePreviewing();
   const [on, setOn] = useState(false);
   useEffect(() => {
     const year = newYearOf(clientToday());
-    if (!year) return;
+    if (!year || previewing) return setOn(false);
     document.documentElement.dataset.kdNewyear = String(year);
     setOn(true);
-  }, []);
+    return () => {
+      delete document.documentElement.dataset.kdNewyear;
+    };
+  }, [previewing]);
   if (!on) return null;
   return createPortal(
     <div className="kd-snow" aria-hidden>
@@ -94,10 +102,12 @@ export function NewYearSeason() {
 export function NewYearGreeting({ lang }: { lang: keyof typeof text }) {
   const [now, setNow] = useState<Date | null>(null);
   const [fireworks, setFireworks] = useState(0);
+  const previewing = usePreviewing();
 
   useEffect(() => {
     const first = clientToday();
-    if (!newYearOf(first)) return;
+    setFireworks(0);
+    if (!newYearOf(first) || previewing) return setNow(null);
     setNow(first);
     // Opened on 1 January: fireworks once on arrival
     if (first.getMonth() === 0 && first.getDate() === 1) setFireworks(1);
@@ -112,7 +122,7 @@ export function NewYearGreeting({ lang }: { lang: keyof typeof text }) {
       }
     }, 1000);
     return () => window.clearInterval(tick);
-  }, []);
+  }, [previewing]);
 
   if (!now) return null;
   const year = newYearOf(now)!;

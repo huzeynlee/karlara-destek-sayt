@@ -27,8 +27,10 @@ import { Media } from './payload/collections/Media.ts';
 import { News } from './payload/collections/News.ts';
 import { Activities, Courses, Events, Faq, History, Partners, Platforms, Projects, Team } from './payload/collections/Content.ts';
 import { Submissions } from './payload/collections/Submissions.ts';
+import { SocialPosts } from './payload/collections/SocialPosts.ts';
 import { Texts } from './payload/collections/Texts.ts';
 import { SiteGlobal } from './payload/globals/Site.ts';
+import { CalendarGlobal } from './payload/globals/Calendar.ts';
 import { editedByField, history, readableArrays } from './payload/fields.ts';
 
 /** Content with a version history (the last 30 saves, each with who saved it); News also has drafts */
@@ -55,15 +57,17 @@ export default buildConfig({
       graphics: { Logo: '/payload/components/Brand#Logo', Icon: '/payload/components/Brand#Icon' },
       beforeDashboard: ['/payload/components/Welcome#Welcome'],
       beforeNavLinks: ['/payload/components/NavLinks#NavLinks'],
+      // The social media plan: special days ahead and posts by month (payload/social)
+      views: { socialMedia: { Component: '/payload/social/SocialView#SocialView', path: '/sosial-media', exact: true, meta: { title: 'Sosial media' } } },
     },
     // The panel's route is the secret ADMIN_PATH, but its files stay in app/(payload)/admin
     importMap: { baseDir: path.resolve(dirname), importMapFile: path.resolve(dirname, 'app/(payload)/admin/importMap.js') },
   },
   // Lists inside forms open collapsed and titled by their own text (payload/fields.ts readableArrays)
-  collections: [News, Projects, Activities, Courses, Events, Partners, Platforms, Faq, Media, Team, History, Texts, Submissions, Users, Avatars].map((c) =>
+  collections: [News, Projects, Activities, Courses, Events, Partners, Platforms, Faq, Media, Team, History, Texts, SocialPosts, Submissions, Users, Avatars].map((c) =>
     withHistory.has(c.slug) ? { ...c, versions: history, fields: readableArrays([...c.fields, editedByField]) } : { ...c, fields: readableArrays(c.fields) },
   ),
-  globals: [SiteGlobal].map((g) => ({ ...g, versions: { max: 30 }, fields: readableArrays([...g.fields, editedByField]) })),
+  globals: [SiteGlobal, CalendarGlobal].map((g) => ({ ...g, versions: { max: 30 }, fields: readableArrays([...g.fields, editedByField]) })),
   editor: lexicalEditor(),
   // Not used by the site or the panel: one less door open (its routes are removed from app/(payload)/api)
   graphQL: { disable: true },

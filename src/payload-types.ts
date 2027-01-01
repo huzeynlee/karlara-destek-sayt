@@ -79,6 +79,7 @@ export interface Config {
     team: Team;
     history: History;
     texts: Text;
+    'social-posts': SocialPost;
     submissions: Submission;
     users: User;
     avatars: Avatar;
@@ -101,6 +102,7 @@ export interface Config {
     team: TeamSelect<false> | TeamSelect<true>;
     history: HistorySelect<false> | HistorySelect<true>;
     texts: TextsSelect<false> | TextsSelect<true>;
+    'social-posts': SocialPostsSelect<false> | SocialPostsSelect<true>;
     submissions: SubmissionsSelect<false> | SubmissionsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     avatars: AvatarsSelect<false> | AvatarsSelect<true>;
@@ -115,9 +117,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('az' | 'en' | 'ru') | ('az' | 'en' | 'ru')[];
   globals: {
     site: Site;
+    calendar: Calendar;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
+    calendar: CalendarSelect<false> | CalendarSelect<true>;
   };
   locale: 'az' | 'en' | 'ru';
   widgets: {
@@ -252,6 +256,13 @@ export interface Project {
    */
   period: string;
   role: string;
+  /**
+   * Change the name and logo under "Partners": they update here and everywhere on the site.
+   */
+  partnerOrgs?: (number | Partner)[] | null;
+  /**
+   * Only for organisations that are not in the "Partners" list. May stay empty.
+   */
   partners?:
     | {
         text: string;
@@ -293,6 +304,64 @@ export interface Project {
     | null;
   /**
    * Leave empty to make it from the title. The address on the site: /layiheler/<slug>.
+   */
+  slug?: string | null;
+  /**
+   * Smaller numbers come first.
+   */
+  order?: number | null;
+  status: 'verified' | 'needs-approval';
+  sources?:
+    | {
+        label: string;
+        url: string;
+        /**
+         * For example: 2026-12-16
+         */
+        accessed?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  editedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  group: 'sponsor' | 'company' | 'education' | 'state' | 'sport' | 'ngo';
+  /**
+   * Sponsors show as cards, the others in the row of names.
+   */
+  onHome?: boolean | null;
+  onAbout?: boolean | null;
+  /**
+   * Takes it off every page, projects included, without deleting it.
+   */
+  hidden?: boolean | null;
+  /**
+   * PNG or SVG on a transparent or white ground, at least 400 px wide. The site shows it on a white plate, so a white logo will not be visible. When empty, the initials of the name show.
+   */
+  logo?: (number | null) | Media;
+  summary: string;
+  /**
+   * E.g. what a sponsor funded.
+   */
+  short?: string | null;
+  url?: string | null;
+  highlights?:
+    | {
+        dateLabel: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to make it from the title. The address on the site: /terefdaslar#/<slug>.
    */
   slug?: string | null;
   /**
@@ -461,52 +530,6 @@ export interface Event {
    * Leave empty to make it from the title. The address on the site: #/<slug>.
    */
   slug?: string | null;
-  sources?:
-    | {
-        label: string;
-        url: string;
-        /**
-         * For example: 2026-12-16
-         */
-        accessed?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  editedBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "partners".
- */
-export interface Partner {
-  id: number;
-  name: string;
-  group: 'sponsor' | 'education' | 'state' | 'sport' | 'ngo';
-  onHome?: boolean | null;
-  summary: string;
-  /**
-   * E.g. what a sponsor funded.
-   */
-  short?: string | null;
-  url?: string | null;
-  highlights?:
-    | {
-        dateLabel: string;
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Leave empty to make it from the title. The address on the site: /terefdaslar#/<slug>.
-   */
-  slug?: string | null;
-  /**
-   * Smaller numbers come first.
-   */
-  order?: number | null;
-  status: 'verified' | 'needs-approval';
   sources?:
     | {
         label: string;
@@ -715,25 +738,33 @@ export interface Text {
   createdAt: string;
 }
 /**
- * Messages from the site’s forms. Tick "Handled" once answered.
- *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "submissions".
+ * via the `definition` "social-posts".
  */
-export interface Submission {
+export interface SocialPost {
   id: number;
-  handled?: boolean | null;
-  kind: 'konullu' | 'terefdas' | 'istirak' | 'elaqe';
-  locale?: string | null;
-  name?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  organization?: string | null;
-  course?: string | null;
-  choice?: string | null;
-  signLevel?: string | null;
-  message?: string | null;
-  consent?: boolean | null;
+  title: string;
+  /**
+   * Fill in the [square brackets] before posting.
+   */
+  caption?: string | null;
+  hashtags?: string | null;
+  visual?: string | null;
+  steps?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  media?: (number | Media)[] | null;
+  date: string;
+  format: 'post' | 'carousel' | 'reel' | 'story';
+  status: 'idea' | 'making' | 'ready' | 'posted';
+  pillar?: ('isare-dili' | 'maarif' | 'insan' | 'is' | 'terefdas' | 'ozel-gun' | 'icma') | null;
+  assignee?: (number | null) | User;
+  link?: string | null;
+  occasion?: string | null;
+  planKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -800,6 +831,29 @@ export interface Avatar {
       filename?: string | null;
     };
   };
+}
+/**
+ * Messages from the site’s forms. Tick "Handled" once answered.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "submissions".
+ */
+export interface Submission {
+  id: number;
+  handled?: boolean | null;
+  kind: 'konullu' | 'terefdas' | 'istirak' | 'elaqe';
+  locale?: string | null;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  organization?: string | null;
+  course?: string | null;
+  choice?: string | null;
+  signLevel?: string | null;
+  message?: string | null;
+  consent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -872,6 +926,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'texts';
         value: number | Text;
+      } | null)
+    | ({
+        relationTo: 'social-posts';
+        value: number | SocialPost;
       } | null)
     | ({
         relationTo: 'submissions';
@@ -971,6 +1029,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   summary?: T;
   period?: T;
   role?: T;
+  partnerOrgs?: T;
   partners?:
     | T
     | {
@@ -1142,6 +1201,9 @@ export interface PartnersSelect<T extends boolean = true> {
   name?: T;
   group?: T;
   onHome?: T;
+  onAbout?: T;
+  hidden?: T;
+  logo?: T;
   summary?: T;
   short?: T;
   url?: T;
@@ -1316,6 +1378,33 @@ export interface TextsSelect<T extends boolean = true> {
   group?: T;
   key?: T;
   editedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts_select".
+ */
+export interface SocialPostsSelect<T extends boolean = true> {
+  title?: T;
+  caption?: T;
+  hashtags?: T;
+  visual?: T;
+  steps?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  media?: T;
+  date?: T;
+  format?: T;
+  status?: T;
+  pillar?: T;
+  assignee?: T;
+  link?: T;
+  occasion?: T;
+  planKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1528,6 +1617,35 @@ export interface Site {
   createdAt?: string | null;
 }
 /**
+ * The dates of Ramazan and Qurban are announced each year: correct them here when they differ.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar".
+ */
+export interface Calendar {
+  id: number;
+  moving?:
+    | {
+        day: 'ramazan' | 'qurban';
+        start: string;
+        end: string;
+        id?: string | null;
+      }[]
+    | null;
+  own?:
+    | {
+        name: string;
+        date: string;
+        yearly?: boolean | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  editedBy?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site_select".
  */
@@ -1603,6 +1721,33 @@ export interface SiteSelect<T extends boolean = true> {
         lead?: T;
         note?: T;
         allNews?: T;
+      };
+  editedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar_select".
+ */
+export interface CalendarSelect<T extends boolean = true> {
+  moving?:
+    | T
+    | {
+        day?: T;
+        start?: T;
+        end?: T;
+        id?: T;
+      };
+  own?:
+    | T
+    | {
+        name?: T;
+        date?: T;
+        yearly?: T;
+        note?: T;
+        id?: T;
       };
   editedBy?: T;
   updatedAt?: T;

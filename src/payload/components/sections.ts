@@ -5,6 +5,7 @@
 import {
   Building2,
   CalendarDays,
+  CalendarHeart,
   GraduationCap,
   FolderKanban,
   HandHeart,
@@ -12,6 +13,7 @@ import {
   History,
   Images,
   Inbox,
+  Megaphone,
   MessageCircleQuestion,
   MonitorSmartphone,
   Newspaper,
@@ -29,12 +31,14 @@ export type Section = {
   /** Path inside the admin panel; components put the panel's own address in front (config.routes.admin) */
   href: string;
   /** Collection to count and to offer "+ New" for; absent for the site information global */
-  collection?: 'news' | 'projects' | 'activities' | 'courses' | 'events' | 'partners' | 'platforms' | 'faq' | 'media' | 'team' | 'history' | 'texts' | 'submissions' | 'users';
+  collection?: 'news' | 'projects' | 'activities' | 'courses' | 'events' | 'partners' | 'platforms' | 'faq' | 'media' | 'team' | 'history' | 'texts' | 'submissions' | 'users' | 'social-posts';
   icon: LucideIcon;
   name: Text;
   hint: Text;
   /** No "+ New" button (submissions come from the site's forms) */
   noCreate?: boolean;
+  /** Where its documents live, when href is a page of its own: "+ New" and the search results go there */
+  docs?: string;
   adminOnly?: boolean;
 };
 
@@ -64,6 +68,14 @@ export const groups: Group[] = [
       { key: 'team', href: '/collections/team', collection: 'team', icon: Users, name: { az: 'İdarə heyəti', en: 'Board', ru: 'Правление' }, hint: { az: 'Haqqımızda səhifəsindəki idarə heyəti', en: 'The board on the About page', ru: 'Правление на странице «О нас»' } },
       { key: 'texts', href: '/collections/texts', collection: 'texts', icon: Type, noCreate: true, name: { az: 'Sayt yazıları', en: 'Site texts', ru: 'Тексты сайта' }, hint: { az: 'Menyu, düymələr, başlıqlar, forma mətnləri', en: 'Menus, buttons, headings, form texts', ru: 'Меню, кнопки, заголовки, формы' } },
       { key: 'history', href: '/collections/history', collection: 'history', icon: History, name: { az: 'Tarixçə', en: 'History', ru: 'История' }, hint: { az: '"Yolumuzdan anlar" addımları', en: 'The steps of the timeline', ru: 'Шаги хронологии' } },
+    ],
+  },
+  {
+    key: 'social',
+    name: { az: 'Sosial media', en: 'Social media', ru: 'Соцсети' },
+    sections: [
+      { key: 'social', href: '/sosial-media', docs: '/collections/social-posts', collection: 'social-posts', icon: Megaphone, name: { az: 'Post planı', en: 'Post plan', ru: 'План постов' }, hint: { az: 'Aylıq post və story ideyaları, özəl günlərin xatırlatması', en: 'Posts and stories by month, reminders of special days', ru: 'Посты и сторис по месяцам, напоминания о датах' } },
+      { key: 'calendar', href: '/globals/calendar', icon: CalendarHeart, name: { az: 'Təqvim', en: 'Calendar', ru: 'Календарь' }, hint: { az: 'Dini bayramların dəqiq tarixi və Birliyin öz günləri', en: 'Exact dates of religious holidays, and your own days', ru: 'Точные даты религиозных праздников и свои дни' } },
     ],
   },
   {

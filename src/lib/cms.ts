@@ -26,6 +26,7 @@ import type {
   Site as SiteDoc,
   Team as TeamDoc,
 } from '@/payload-types';
+import { locales } from '@/i18n/config';
 
 /** DATABASE_URI, or DATABASE_URL as Vercel's Neon integration names it (the same rule as payload.config.ts) */
 export const cmsEnabled = () => Boolean(process.env.DATABASE_URI || process.env.DATABASE_URL);
@@ -136,8 +137,41 @@ async function all<T>(collection: 'projects' | 'activities' | 'courses' | 'partn
   }
 }
 
-export const cmsProjects = cache(async (locale: Locale): Promise<Project[] | null> =>
-  (await all<ProjectDoc>('projects', locale, 'order'))?.map((d) => ({
+/**
+ * Every partner, the hidden ones too: only for the two readers below, which keep those off the site. When the
+ * last partner was deleted in a filled panel the list is really empty, not a reason to bring the built-in names back.
+ */
+const partnerRows = cache(async (locale: Locale): Promise<PartnerDoc[] | null> => {
+  const rows = await all<PartnerDoc>('partners', locale, 'order');
+  if (rows || !cmsEnabled()) return rows;
+  try {
+    const p = await payload();
+    const [partners, projects] = await Promise.all([p.count({ collection: 'partners' }), p.count({ collection: 'projects' })]);
+    return partners.totalDocs === 0 && projects.totalDocs > 0 ? [] : null;
+  } catch {
+    return null; // already logged by all()
+  }
+});
+
+/**
+ * A project's partners: the addresses of listed ones (the page takes name, logo and link from cmsPartners) and
+ * the other names. A typed name that is in the list, in any language (a name typed only in Azerbaijani shows on
+ * the other pages too), counts as chosen from it, so a hidden partner does not slip through as plain text.
+ */
+function projectPartners(d: ProjectDoc, listed: PartnerDoc[]) {
+  const hidden = new Set(listed.filter((p) => p.hidden).map((p) => p.slug));
+  const slugOf = new Map(listed.map((p) => [p.name?.trim(), p.slug ?? '']));
+  const typed = linesOf(d.partners).map((name) => name.trim());
+  const chosen = (d.partnerOrgs ?? []).map((p) => (typeof p === 'object' && p?.slug) || '');
+  return {
+    partnerOrgs: [...new Set([...chosen, ...typed.map((name) => slugOf.get(name) ?? '')])].filter((slug) => slug && !hidden.has(slug)),
+    partners: typed.filter((name) => name && !slugOf.has(name)),
+  };
+}
+
+export const cmsProjects = cache(async (locale: Locale): Promise<Project[] | null> => {
+  const [rows, ...listed] = await Promise.all([all<ProjectDoc>('projects', locale, 'order'), ...locales.map((l) => partnerRows(l.code))]);
+  return rows?.map((d) => ({
     slug: d.slug ?? '',
     title: d.title,
     subtitle: d.subtitle,
@@ -147,7 +181,7 @@ export const cmsProjects = cache(async (locale: Locale): Promise<Project[] | nul
     projectStatus: d.projectStatus,
     flagship: d.flagship ?? undefined,
     role: d.role,
-    partners: linesOf(d.partners),
+    ...projectPartners(d, listed.flatMap((l) => l ?? [])),
     cover: toMedia(d.cover) as Media,
     gallery: medias(d.gallery),
     milestones: (d.milestones ?? []).map((m) => ({ date: day(m.date), dateLabel: m.dateLabel, title: m.title, text: m.text, source: source(m.source) })),
@@ -155,8 +189,8 @@ export const cmsProjects = cache(async (locale: Locale): Promise<Project[] | nul
     externalUrl: d.externalUrl || undefined,
     status: d.status,
     sources: sources(d.sources),
-  })) ?? null,
-);
+  })) ?? null;
+});
 
 export const cmsActivities = cache(async (locale: Locale): Promise<Activity[] | null> =>
   (await all<ActivityDoc>('activities', locale, 'order'))?.map((d) => ({
@@ -176,15 +210,19 @@ export const cmsActivities = cache(async (locale: Locale): Promise<Activity[] | 
   })) ?? null,
 );
 
+/** Partners without the hidden ones ("Saytda gizlət"): no page, count or JSON-LD ever sees those */
 export const cmsPartners = cache(async (locale: Locale): Promise<PartnerOrg[] | null> =>
-  (await all<PartnerDoc>('partners', locale, 'order'))?.map((d) => ({
+  (await partnerRows(locale))?.filter((d) => !d.hidden).map((d) => ({
     slug: d.slug ?? '',
     name: d.name,
     group: d.group,
     url: d.url || undefined,
     summary: d.summary,
     short: d.short || undefined,
-    onHome: d.onHome ?? undefined,
+    // An unticked box may be stored as empty: here that means no (the panel's switch shows it as off)
+    onHome: Boolean(d.onHome),
+    onAbout: d.onAbout ?? true,
+    logo: toMedia(d.logo),
     highlights: (d.highlights ?? []).map((h) => ({ dateLabel: h.dateLabel, text: h.text })),
     status: d.status,
     sources: sources(d.sources),

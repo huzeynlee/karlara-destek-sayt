@@ -679,14 +679,16 @@ html [data-section='partners'] { --kd-sec: 60, 165, 80; }
 html [data-section='platforms'] { --kd-sec: 70, 90, 220; }
 html [data-section='faq'] { --kd-sec: 49, 158, 208; }
 html [data-section='media'] { --kd-sec: 220, 80, 150; }
-html [data-section='site'] { --kd-sec: 16, 43, 85; }
+html [data-section='site'] { --kd-sec: 40, 104, 176; } /* navy itself was invisible on the dark sidebar */
+html [data-section='social'] { --kd-sec: 214, 72, 126; }
+html [data-section='calendar'] { --kd-sec: 200, 110, 40; }
 html [data-section='team'] { --kd-sec: 150, 100, 60; }
 html [data-section='texts'] { --kd-sec: 100, 116, 139; }
 html [data-section='history'] { --kd-sec: 180, 120, 40; }
 html [data-section='submissions'] { --kd-sec: 235, 150, 40; }
 html [data-section='users'] { --kd-sec: 90, 100, 120; }
 html .kd-tile-card[data-section] .kd-tile-card__icon { background: linear-gradient(160deg, rgba(var(--kd-sec), 0.75), rgb(var(--kd-sec))); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 18px -10px rgba(var(--kd-sec), 0.9); }
-html .kd-tile-card[data-section] .kd-tile-card__new { background: rgba(var(--kd-sec), 0.12); color: rgb(var(--kd-sec)); }
+html .kd-tile-card[data-section] .kd-tile-card__new { background: rgba(var(--kd-sec), 0.16); color: var(--kd-ink); }
 html .kd-nav__link[data-section] svg { color: rgb(var(--kd-sec)); }
 html .kd-tile-card:hover .kd-tile-card__icon { animation: kd-fun-hop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes kd-fun-hop { 40% { transform: translateY(-5px) rotate(-6deg); } 100% { transform: none; } }
@@ -719,7 +721,7 @@ html .kd-avatar:hover { animation: kd-fun-wiggle 0.6s ease; }
 }
 /* ===== end fun touches ===== */
 
-/* ===== Easter eggs (2026-12-21): logo wave, special days, milestones. Silent, visual only;
+/* ===== Easter eggs (2026-12-21): logo wave, milestones. Silent, visual only;
    motion is transform and opacity, and reduced motion keeps only the words ===== */
 /* Logo wave (LogoWave.tsx): five clicks on the small logo */
 .kd-wave { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
@@ -738,19 +740,6 @@ html .kd-avatar:hover { animation: kd-fun-wiggle 0.6s ease; }
   opacity: 0; transform: translate(-50%, 16px); animation: kd-wave-line 4.2s ease forwards;
 }
 @keyframes kd-wave-line { 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
-
-/* Special days (SpecialDay.tsx): the welcome card's colour and a line */
-.kd-special {
-  display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 14px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); color: #fff; font-weight: 700;
-}
-html[data-kd-special='signLanguages'] .kd-welcome__intro,
-html[data-kd-special='deafWeek'] .kd-welcome__intro {
-  background: radial-gradient(45% 110% at 100% 0%, rgba(255, 196, 77, 0.55), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(131, 213, 232, 0.5), transparent 60%), linear-gradient(135deg, rgb(16, 43, 85), rgb(23, 105, 170));
-}
-html[data-kd-special='disability'] .kd-welcome__intro {
-  background: radial-gradient(45% 110% at 100% 0%, rgba(146, 120, 255, 0.55), transparent 60%), radial-gradient(40% 90% at 0% 100%, rgba(255, 196, 77, 0.35), transparent 60%), linear-gradient(135deg, rgb(16, 43, 85), rgb(60, 50, 130));
-}
 
 /* Milestones (Milestone.tsx): a round number passed */
 .kd-milestone {
@@ -810,7 +799,7 @@ html[data-kd-aurora] body::before {
   background: radial-gradient(40% 30% at 15% 20%, rgba(60, 220, 170, 0.45), transparent 70%), radial-gradient(35% 30% at 85% 15%, rgba(150, 100, 255, 0.4), transparent 70%), radial-gradient(40% 35% at 55% 90%, rgba(40, 180, 210, 0.3), transparent 70%);
 }
 html[data-kd-aurora] .btn--style-primary { --bg-color: rgb(32, 150, 125); --hover-bg: rgb(100, 70, 200); background-image: linear-gradient(180deg, rgb(60, 190, 150), rgb(32, 140, 120)); }
-html[data-kd-aurora]:not([data-kd-special]) .kd-welcome__intro {
+html[data-kd-aurora]:not([data-kd-season]) .kd-welcome__intro {
   background: radial-gradient(50% 120% at 85% 0%, rgba(60, 230, 170, 0.55), transparent 60%), radial-gradient(45% 110% at 15% 100%, rgba(160, 100, 255, 0.55), transparent 60%), linear-gradient(135deg, rgb(8, 22, 45), rgb(30, 40, 95));
 }
 html[data-kd-aurora] .kd-admin-icon { box-shadow: 0 0 0 1.5px rgb(60, 220, 170), 0 0 12px rgba(60, 220, 170, 0.7); }
@@ -824,7 +813,7 @@ html[data-kd-aurora] .kd-admin-icon { box-shadow: 0 0 0 1.5px rgb(60, 220, 170),
 
 /* ===== New Year theme, 20 December to 5 January every year (NewYear.tsx) ===== */
 /* Welcome card: a winter night, a garland of lights along the top, the coming year in gold */
-html[data-kd-newyear]:not([data-kd-special]) .kd-welcome__intro {
+html[data-kd-newyear]:not([data-kd-season]) .kd-welcome__intro {
   padding-top: 40px;
   background:
     radial-gradient(1.5px 1.5px at 14% 32%, #fff, transparent), radial-gradient(1px 1px at 33% 64%, #fff, transparent), radial-gradient(1.5px 1.5px at 47% 24%, #fff, transparent), radial-gradient(1px 1px at 63% 74%, #fff, transparent),
@@ -848,7 +837,7 @@ html[data-kd-newyear]:not([data-kd-special]) .kd-welcome__intro {
   color: transparent; -webkit-text-stroke: 1.5px rgba(255, 214, 120, 0.55);
   background: linear-gradient(180deg, rgba(255, 214, 120, 0.28), rgba(255, 214, 120, 0)); -webkit-background-clip: text; background-clip: text;
 }
-.kd-welcome__intro > :not(.kd-ny__garland):not(.kd-ny__year):not(.kd-ny__fireworks):not(.kd-ny__sky) { position: relative; z-index: 1; }
+.kd-welcome__intro > :not(.kd-season__scene):not(.kd-ny__garland):not(.kd-ny__year):not(.kd-ny__fireworks):not(.kd-ny__sky) { position: relative; z-index: 1; }
 /* The moon over the year, and Santa's sleigh crossing it as a silhouette (NewYear.tsx Sleigh), gently rising and
    falling in the air. Transform only; still with reduced motion; left out where the card is narrow. */
 .kd-ny__sky { position: absolute; top: 20px; right: 60px; width: 360px; height: 150px; pointer-events: none; }

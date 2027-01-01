@@ -6,11 +6,12 @@ import { ArrowUpRight } from 'lucide-react';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Gallery } from '@/components/ui/Gallery';
 import { NewsCard } from '@/components/ui/NewsCard';
+import { PartnerChip } from '@/components/ui/PartnerLogo';
 import { SourceList } from '@/components/ui/SourceList';
 import { Timeline } from '@/components/home/Timeline';
 import { RevealText } from '@/components/motion/RevealText';
 import { Parallax } from '@/components/motion/Parallax';
-import { getMedia, getNewsForProject, getProject, getProjects } from '@/lib/content';
+import { getMedia, getNewsForProject, getPartners, getProject, getProjects } from '@/lib/content';
 import { defaultLocale } from '@/i18n/config';
 import { pageMetadata } from '@/lib/seo';
 import { getT, resolveLocale } from '@/i18n/server';
@@ -37,7 +38,10 @@ export default async function ProjectPage({ params }: Params) {
   const locale = await resolveLocale(params);
   const p = await getProject(locale, (await params).slug);
   if (!p) notFound();
-  const [news, { NM }] = await Promise.all([getNewsForProject(locale, p.slug), getMedia(locale)]);
+  const [news, { NM }, listed] = await Promise.all([getNewsForProject(locale, p.slug), getMedia(locale), getPartners(locale)]);
+  // Partners chosen from the list (hidden and deleted ones are not in it), then the typed names; a typed name
+  // that is in the list takes its logo and link from there, and nobody shows twice
+  const partners = [...new Set([...(p.partnerOrgs ?? []).map((s) => listed.find((o) => o.slug === s)), ...p.partners.map((name) => listed.find((o) => o.name === name) ?? name)])].filter((x) => x !== undefined);
   const t = getT();
   // The flagship's own cover is a logo lockup; the page opens on a photograph of the project's own launch instead.
   const heroImage = p.flagship ? NM.jdHall : p.cover;
@@ -88,10 +92,16 @@ export default async function ProjectPage({ params }: Params) {
                 ))}
               </dl>
             )}
-            <div>
-              <h2 className="font-sans text-body-sm font-semibold">{t.nav.partners}</h2>
-              <ul className="mt-3 flex flex-wrap gap-2">{p.partners.map((x) => <li key={x} className="rounded-pill border border-line-strong px-4 py-2 text-body-sm">{x}</li>)}</ul>
-            </div>
+            {partners.length > 0 && (
+              <div>
+                <h2 className="font-sans text-body-sm font-semibold">{t.nav.partners}</h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {partners.map((x) => (
+                    <li key={typeof x === 'string' ? x : x.slug} className="max-w-full"><PartnerChip org={typeof x === 'string' ? { name: x } : x} newWindow={t.common.newWindow} /></li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <SourceList sources={p.sources} />
           </aside>
         </div>

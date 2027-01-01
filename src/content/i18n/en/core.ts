@@ -132,7 +132,6 @@ export const core: ContentOverlay = {
       ],
       period: '2019 – present',
       role: 'Originator and lead implementer',
-      partners: ['Nar', 'ADA University', 'Regional Development Public Union'],
       facts: [
         { label: 'words in the dictionary' },
         { label: 'topic categories' },
@@ -184,7 +183,6 @@ export const core: ContentOverlay = {
       ],
       period: '4 June 2026',
       role: 'Participating organisation',
-      partners: ['“Ümid Var” Inclusive Creative Union'],
       facts: [{ value: 'Nearly 100', label: 'deaf and hard of hearing children and young performers' }],
       milestones: [],
     },

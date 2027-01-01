@@ -1,0 +1,33 @@
+/*
+ * Holiday and special-day looks of the dashboard (payload/season/Season.tsx): the parts every theme shares.
+ * Each family file (season-spring, season-state, season-world) sets, under html[data-kd-season='<key>']:
+ *   --s-bg        the welcome card's background (a full background value)
+ *   --s-accent    the day's main colour: greeting pill, tile icons' rim, logo ring
+ *   --s-accent-2  a second colour for the same places
+ * and styles its own scene with classes that start with .kd-s-. Text sits on the card's left: scenes keep to
+ * the right part of the card (they may pass softly behind the text), so the words stay readable.
+ */
+html[data-kd-season][data-kd-season] .kd-welcome__intro { background: var(--s-bg, linear-gradient(135deg, rgb(10, 29, 61), rgb(23, 64, 122))); }
+.kd-welcome__intro > .kd-season__scene.kd-season__scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.kd-season__ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: none; }
+body:has(.kd-welcome) .kd-season__ambient { display: block; }
+.kd-season {
+  display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--s-accent, #fff) 22%, rgba(8, 22, 48, 0.55));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-accent, #fff) 55%, transparent); color: #fff; font-weight: 700;
+}
+.kd-welcome__intro .kd-season { color: #fff; }
+/* The card's own rule for paragraphs takes their margins away: the line under the lead needs its gap back */
+.kd-welcome__intro :is(.kd-season, .kd-ny) { margin-top: 14px; }
+/* Payload paints <html>, so without its own stacking context <body>'s background would cover the layers that
+   move behind the page (petals, sparks, the New Year's snow) */
+html:is([data-kd-season], [data-kd-newyear]) body { isolation: isolate; }
+html[data-kd-season]:not([data-kd-tone='solemn']) .kd-admin-icon { box-shadow: 0 0 0 1.5px var(--s-accent, transparent), 0 0 12px var(--s-accent, transparent); }
+html[data-kd-season]:not([data-kd-tone='solemn']) .kd-tile-card__icon { outline: 2px solid var(--s-accent, transparent); outline-offset: 2px; }
+/* Mourning and remembrance: the whole dashboard is quieter */
+html[data-kd-tone='solemn'] .kd-season { background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); font-weight: 600; }
+html[data-kd-tone='solemn'] :is(.kd-welcome__actions .kd-action--primary) { background: rgba(255, 255, 255, 0.92); }
+html[data-kd-tone='solemn'] .kd-tile-card__icon { filter: saturate(0.45); animation: none !important; }
+html[data-kd-tone='solemn'] .kd-day-tip { display: none; }
+@media (max-width: 1000px) { .kd-season__scene { opacity: 0.45; } .kd-season { border-radius: 14px; } }
+@media (prefers-reduced-motion: reduce) { .kd-season__scene *, .kd-season__ambient * { animation: none !important; } }

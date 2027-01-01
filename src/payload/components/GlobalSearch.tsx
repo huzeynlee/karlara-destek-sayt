@@ -24,6 +24,7 @@ const searchIn: Record<string, string[]> = {
   team: ['name', 'role'],
   history: ['title', 'text'],
   texts: ['text', 'key'],
+  'social-posts': ['title', 'caption'],
   submissions: ['name', 'email', 'message'],
   users: ['email', 'name'],
 };
@@ -123,7 +124,7 @@ export function GlobalSearch({ lang, isAdmin }: { lang: Lang; isAdmin: boolean }
                 <s.icon size={16} aria-hidden /> {s.name[lang]}
               </span>
               {results[s.key].map((h) => (
-                <a key={h.id} href={`${admin}${s.href}/${h.id}`}>
+                <a key={h.id} href={`${admin}${s.docs ?? s.href}/${h.id}`}>
                   {h.title}
                 </a>
               ))}

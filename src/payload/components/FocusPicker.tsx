@@ -6,15 +6,19 @@
  * photo, a dot where the focus is, and how three crops of the site will look (portrait 4:5, square,
  * wide 16:9). Arrow keys move the dot by 2%. Empty = the site's default for that place.
  * Stored as the same text the site already reads (Media.focus → object-position).
+ * The photo shown is the one that will be saved: just picked, or changed in the photo editor (ImageEditor, which
+ * also moves the point when it crops or turns the photo).
  */
-import { useField, useFormFields, useTranslation } from '@payloadcms/ui';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useDocumentInfo, useField, useFormFields, useTranslation } from '@payloadcms/ui';
+import { useEffect, type KeyboardEvent, type MouseEvent } from 'react';
+import { focusText, parseFocus } from './image-editor/focus';
+import { useObjectUrl } from './image-editor/useObjectUrl';
 
 const copy = {
   az: {
     label: 'Kəsim nöqtəsi',
     hint: 'Şəklin ən vacib yerinə (adətən üzə) basın: sayt şəkli kəsəndə bu nöqtə görünən hissədə qalır.',
-    noImage: 'Əvvəl şəkli yükləyib saxlayın, sonra nöqtəni seçin.',
+    noImage: 'Əvvəl şəkli seçin, sonra nöqtəni göstərin.',
     reset: 'Sıfırla',
     auto: 'Seçilməyib: sayt öz qaydası ilə kəsir.',
     picked: 'Seçilib',
@@ -24,7 +28,7 @@ const copy = {
   en: {
     label: 'Crop focus',
     hint: 'Click the most important part of the photo (usually a face): when the site crops the photo, this point stays in view.',
-    noImage: 'Upload and save the image first, then pick the point.',
+    noImage: 'Choose the image first, then pick the point.',
     reset: 'Reset',
     auto: 'Not set: the site crops in its own way.',
     picked: 'Set to',
@@ -34,7 +38,7 @@ const copy = {
   ru: {
     label: 'Точка кадрирования',
     hint: 'Нажмите на самое важное место фото (обычно лицо): при обрезке на сайте эта точка останется видна.',
-    noImage: 'Сначала загрузите и сохраните изображение, затем выберите точку.',
+    noImage: 'Сначала выберите изображение, затем укажите точку.',
     reset: 'Сбросить',
     auto: 'Не выбрана: сайт обрезает по-своему.',
     picked: 'Выбрано',
@@ -43,19 +47,21 @@ const copy = {
   },
 } as const;
 
-const parse = (v: unknown): [number, number] | null => {
-  const m = typeof v === 'string' ? v.match(/^\s*(\d+(?:\.\d+)?)%\s+(\d+(?:\.\d+)?)%\s*$/) : null;
-  return m ? [Number(m[1]), Number(m[2])] : null;
-};
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-
 export function FocusPicker({ path }: { path: string }) {
   const { value, setValue } = useField<string>({ path });
-  const url = useFormFields(([fields]) => fields.url?.value as string | undefined);
+  // The File that waits for "Saxla"; null: the photo was taken out of the form with its "x"
+  const file = useFormFields(([fields]) => fields?.file?.value) as File | null | undefined;
+  const { data } = useDocumentInfo();
+  const picked = useObjectUrl(file instanceof File ? file : null);
+  const url = picked || (file === undefined ? (data?.url as string | undefined) : undefined);
   const { i18n } = useTranslation();
   const t = copy[(i18n.language as keyof typeof copy) in copy ? (i18n.language as keyof typeof copy) : 'az'];
-  const point = parse(value);
-  const set = (x: number, y: number) => setValue(`${clamp(x)}% ${clamp(y)}%`);
+  const point = parseFocus(value);
+  const set = (x: number, y: number) => setValue(focusText(x, y));
+  // A point of a photo that was taken out says nothing about the next one
+  useEffect(() => {
+    if (file === null && value) setValue('');
+  }, [file, value, setValue]);
 
   const onClick = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

@@ -199,6 +199,12 @@ async function seed(ctx: Ctx) {
     },
   );
 
+  // Partners, before the projects that choose from them
+  await copyList(ctx, 'partners', (b) => b.partners, (p) => ({
+    name: p.name, summary: p.summary, short: p.short, highlights: p.highlights, url: p.url, slug: p.slug, group: p.group,
+    onHome: p.onHome ?? false, status: p.status, sources: p.sources,
+  }));
+
   // Projects
   await copyList(
     ctx,
@@ -219,7 +225,9 @@ async function seed(ctx: Ctx) {
         const id = await mediaId(ctx, g, (l) => other(l)?.gallery[i]);
         if (id) gallery.push(id);
       }
-      return { cover: await mediaId(ctx, p.cover, (l) => other(l)?.cover), gallery };
+      const listed = await ctx.payload.find({ collection: 'partners', depth: 0, pagination: false });
+      const partnerOrgs = (p.partnerOrgs ?? []).flatMap((slug) => listed.docs.find((d) => d.slug === slug)?.id ?? []);
+      return { cover: await mediaId(ctx, p.cover, (l) => other(l)?.cover), gallery, partnerOrgs };
     },
   );
 
@@ -247,12 +255,6 @@ async function seed(ctx: Ctx) {
   // Events
   await copyList(ctx, 'events', (b) => b.events, (e) => ({
     title: e.title, date: at(e.date), place: e.place, organizer: e.organizer, text: e.text, newsSlug: e.newsSlug, slug: e.slug, sources: e.sources,
-  }));
-
-  // Partners
-  await copyList(ctx, 'partners', (b) => b.partners, (p) => ({
-    name: p.name, summary: p.summary, short: p.short, highlights: p.highlights, url: p.url, slug: p.slug, group: p.group,
-    onHome: p.onHome ?? false, status: p.status, sources: p.sources,
   }));
 
   // Platforms

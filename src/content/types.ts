@@ -74,6 +74,9 @@ export type Project = {
   projectStatus: 'davam edir' | 'başa çatıb' | 'iştirak';
   flagship?: boolean;
   role: string;
+  /** Slugs of partners in the partners list (PartnerOrg): the page shows their current name and logo */
+  partnerOrgs?: string[];
+  /** Names of organisations that are not in the partners list */
   partners: string[];
   cover: Media;
   gallery: Media[];
@@ -127,19 +130,23 @@ export type Person = {
   sources: Source[];
 };
 
-export type PartnerGroup = 'sponsor' | 'education' | 'state' | 'sport' | 'ngo';
+export type PartnerGroup = 'sponsor' | 'company' | 'education' | 'state' | 'sport' | 'ngo';
 
 export type PartnerOrg = {
   slug: string;
   name: string;
   group: PartnerGroup;
   url?: string;
+  /** Shown on a white plate (components/ui/PartnerLogo); without one the initials of the name stand there */
+  logo?: Media;
   /** One or two sentences: what the organisation does together with the Association */
   summary: string;
   /** A few words for compact lists (home page), e.g. what a sponsor funded */
   short?: string;
-  /** Shown on the home page next to the sponsors (keep it to a few) */
+  /** Shown on the home page: sponsors as cards, others as names (keep it to a few). Not set: sponsors yes, others no */
   onHome?: boolean;
+  /** Shown on the About page; not set means yes */
+  onAbout?: boolean;
   /** Dated steps of the cooperation, newest last */
   highlights: { dateLabel: string; text: string }[];
   status: ReviewStatus;

@@ -7,7 +7,9 @@ const keys = ['title', 'name', 'q', 'label', 'value', 'dateLabel', 'text', 'hand
 
 export function RowLabel() {
   const { data, rowNumber } = useRowLabel<Record<string, unknown>>();
-  const parts: string[] = [];
+  // Təqvim, "Dəqiqləşdirilmiş tarixlər": the holiday and its first day
+  const holiday = { ramazan: 'Ramazan', qurban: 'Qurban' }[String(data?.day)];
+  const parts: string[] = holiday ? [holiday, String(data?.start ?? '').slice(0, 10)].filter(Boolean) : [];
   for (const k of keys) {
     const v = data?.[k];
     if (typeof v === 'string' && v.trim()) parts.push(v.trim());

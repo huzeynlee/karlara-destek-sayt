@@ -1,4 +1,5 @@
 import { PhotoNote } from '@/components/ui/PhotoNote';
+import { PartnerChip } from '@/components/ui/PartnerLogo';
 import Image from 'next/image';
 import Link from '@/i18n/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -29,6 +30,8 @@ export default async function AboutPage({ params }: LocaleParams) {
   const t = getT();
   const [history, partners, site, team, orgHistoryIntro, S] = await Promise.all([getOrgHistory(locale), getPartners(locale), getSite(locale), getTeam(locale), getOrgHistoryIntro(locale), getSources()]);
   const { M } = await getMedia(locale);
+  // "Haqqımızda səhifəsində göstər" in the admin panel; hidden partners are not in the list at all
+  const shownPartners = partners.filter((p) => p.onAbout !== false);
 
   // About page: the organisation, its leadership (names and roles only) and its sponsors
   const jsonLd = {
@@ -42,7 +45,7 @@ export default async function AboutPage({ params }: LocaleParams) {
       description: site.mission,
       url: site.url,
       member: team.map((p) => ({ '@type': 'OrganizationRole', roleName: p.role, member: { '@type': 'Person', name: p.name } })),
-      sponsor: partners.filter((p) => p.group === 'sponsor').map((p) => ({ '@type': 'Organization', name: p.name, ...(p.url ? { url: p.url } : {}) })),
+      sponsor: shownPartners.filter((p) => p.group === 'sponsor').map((p) => ({ '@type': 'Organization', name: p.name, ...(p.url ? { url: p.url } : {}) })),
     },
   };
 
@@ -132,11 +135,13 @@ export default async function AboutPage({ params }: LocaleParams) {
             <p className="mt-5 max-w-[40ch] text-body text-ink-soft">{t.partners.aboutTeaser}</p>
             <Link href="/terefdaslar" className="btn btn-secondary mt-8 px-6"><StableT k="partners.aboutLink" /> <ArrowRight size={18} aria-hidden className="btn-icon" /></Link>
           </div>
-          <ul className="col-span-4 flex flex-wrap gap-2 md:col-span-8 lg:col-span-6 lg:col-start-7">
-            {partners.map((p) => (
-              <li key={p.slug} className="kd-chip rounded-pill border border-line-strong bg-surface px-4 py-2 text-body-sm font-medium text-ink">{p.name}</li>
-            ))}
-          </ul>
+          {shownPartners.length > 0 && (
+            <ul className="col-span-4 flex flex-wrap gap-2 md:col-span-8 lg:col-span-6 lg:col-start-7">
+              {shownPartners.map((p) => (
+                <li key={p.slug} className="max-w-full"><PartnerChip org={p} /></li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 

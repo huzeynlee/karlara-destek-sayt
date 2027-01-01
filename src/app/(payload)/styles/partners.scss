@@ -1,0 +1,55 @@
+/*
+ * Partners list (payload/components/PartnerCells): logo with the name, and the one-click switches for
+ * "on the home page", "on the About page" and "hidden". Colours: the --kd-* variables of custom.scss.
+ */
+.kd-partner-cell { display: flex; align-items: center; gap: 14px; width: fit-content; min-width: 220px; min-height: 44px; color: inherit; text-decoration: none; }
+a.kd-partner-cell:hover .kd-partner-cell__name { text-decoration: underline; text-underline-offset: 3px; }
+a.kd-partner-cell:focus-visible { outline: 3px solid var(--kd-electric); outline-offset: 4px; border-radius: 10px; }
+/* White in both themes, as on the site: logos are made for a light ground */
+.kd-partner-cell__logo { position: relative; display: grid; place-items: center; flex: none; width: 64px; height: 44px; overflow: hidden; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px rgba(16, 43, 85, 0.14); }
+.kd-partner-cell__logo img { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; padding: 6px 8px; object-fit: contain; }
+.kd-partner-cell__logo[data-empty] { background: var(--kd-accent-wash); box-shadow: inset 0 0 0 1px var(--kd-accent-wash); color: var(--kd-accent); font-size: 0.9375rem; font-weight: 700; }
+.kd-partner-cell[data-hidden] .kd-partner-cell__logo { opacity: 0.5; }
+.kd-partner-cell__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.35; }
+.kd-partner-cell__name { max-width: 34ch; font-weight: 650; white-space: normal; }
+.kd-partner-cell__hidden { display: inline-flex; align-items: center; gap: 5px; color: rgb(138, 82, 0); font-size: 0.8125rem; font-weight: 600; }
+html[data-theme='dark'] .kd-partner-cell__hidden { color: rgb(255, 214, 140); }
+
+.kd-pswitch-cell { display: inline-flex; align-items: center; }
+.kd-pswitch { display: inline-grid; place-items: center; width: 52px; height: 44px; margin: 0 -2px; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; cursor: pointer; }
+.kd-pswitch__track { position: relative; display: block; width: 40px; height: 24px; border-radius: 999px; background: var(--kd-soft); box-shadow: inset 0 0 0 2px var(--kd-muted); }
+/* On: a filled track laid over the outline, so only its opacity moves */
+.kd-pswitch__track::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--kd-ocean); opacity: 0; transition: opacity 0.2s; }
+.kd-pswitch__track > span { position: absolute; top: 5px; left: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--kd-muted); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.kd-pswitch[aria-checked='true'] .kd-pswitch__track::before { opacity: 1; }
+.kd-pswitch[aria-checked='true'] .kd-pswitch__track > span { background: #fff; transform: translateX(16px) scale(1.15); }
+/* "Hidden" switched on is a warning, not a normal on: amber */
+.kd-pswitch[data-field='hidden'] .kd-pswitch__track::before { background: rgb(166, 98, 0); }
+html[data-theme='dark'] .kd-pswitch:not([data-field='hidden']) .kd-pswitch__track::before { background: rgb(36, 138, 194); }
+.kd-pswitch:hover .kd-pswitch__track { box-shadow: inset 0 0 0 2px var(--kd-accent); }
+.kd-pswitch[aria-disabled] { cursor: progress; opacity: 0.6; }
+/* Round the track itself: a ring round the button would be cut off at the edge of the cell */
+.kd-pswitch:focus-visible { outline: none; }
+.kd-pswitch:focus-visible .kd-pswitch__track { outline: 3px solid var(--kd-electric); outline-offset: 1px; }
+/* Always in the page (empty while all is well), so screen readers announce the text when it appears */
+.kd-pswitch__fail { color: rgb(180, 35, 24); font-size: 0.8125rem; font-weight: 600; }
+.kd-pswitch__fail:not(:empty) { margin-left: 10px; }
+html[data-theme='dark'] .kd-pswitch__fail { color: rgb(255, 170, 160); }
+.collection-list--partners .table td { vertical-align: middle; }
+/* Phones: a smaller plate and a narrower name, so the first switch shows without scrolling the table sideways */
+@media (max-width: 640px) {
+  .kd-partner-cell { gap: 10px; min-width: 150px; max-width: 168px; }
+  .kd-partner-cell__logo { width: 48px; height: 36px; border-radius: 8px; }
+  .kd-partner-cell__logo img { padding: 4px 5px; }
+  .kd-partner-cell__logo[data-empty] { font-size: 0.8125rem; }
+  /* The name stays in view while the table scrolls, so it is clear whose switch is being turned */
+  .collection-list--partners .table { --kd-cell: #fff; }
+  html[data-theme='dark'] .collection-list--partners .table { --kd-cell: rgb(17, 35, 64); }
+  .collection-list--partners .table td.cell-name { position: sticky; left: 0; z-index: 2; background: var(--kd-cell); box-shadow: 10px 0 12px -12px rgba(16, 43, 85, 0.45); }
+  .collection-list--partners .table tbody tr:nth-child(odd) td.cell-name { background: inherit; } /* the row's own opaque tint */
+  .collection-list--partners .table #heading-name { position: sticky; left: 0; z-index: 2; background: linear-gradient(var(--kd-soft), var(--kd-soft)), var(--kd-cell); }
+}
+@media (prefers-reduced-motion: reduce) { .kd-pswitch__track::before, .kd-pswitch__track > span { transition: none; } }
+/* The logo field of the partner's form: the whole logo on white, not a square cut from its middle */
+.collection-edit--partners #field-logo .upload-relationship-details__thumbnail { width: 104px; max-width: 104px; height: 60px; background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(16, 43, 85, 0.14); overflow: hidden; }
+.collection-edit--partners #field-logo .upload-relationship-details__thumbnail img { width: 100%; height: 100%; padding: 6px 8px; object-fit: contain; }

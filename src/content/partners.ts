@@ -4,12 +4,14 @@ import { S } from './sources';
 /**
  * Sponsors and partners of the Association. Every row was checked against the cited pages (web research, 2026-12-15).
  * Memorandum dates are publication dates; the signing dates are not published.
- * Logos are not stored yet: names are set as type. Add logo files here once the organisations' own files are obtained.
+ * No logo files here: logos are uploaded in the admin panel (Tərəfdaşlar). Without one the site shows the initials.
+ * `onHome` is also copied to the admin panel by /api/seed, so sponsors carry it too.
  */
 export const partnerOrgs: PartnerOrg[] = [
   // Sponsors
   {
     slug: 'nar',
+    onHome: true,
     name: '“Nar”',
     group: 'sponsor',
     url: 'https://www.nar.az',
@@ -27,6 +29,7 @@ export const partnerOrgs: PartnerOrg[] = [
   },
   {
     slug: 'bp',
+    onHome: true,
     name: 'bp',
     group: 'sponsor',
     url: 'https://www.bp.com/az_az/azerbaijan/home.html',
@@ -38,6 +41,7 @@ export const partnerOrgs: PartnerOrg[] = [
   },
   {
     slug: 'riib',
+    onHome: true,
     name: 'Regional İnkişaf İctimai Birliyi',
     group: 'sponsor',
     url: 'https://riib.az',

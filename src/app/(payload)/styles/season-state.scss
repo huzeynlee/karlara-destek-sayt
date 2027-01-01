@@ -1,0 +1,199 @@
+/*
+ * Looks of the state holidays (payload/season/scenes/state*.tsx). Shared parts first (layers, the waving flag, the
+ * light layer behind the page), then each day's colours and motion. Motion is transform and opacity only;
+ * season.scss stops all of it under reduced motion, so every resting pose below is a finished picture.
+ */
+@use 'sass:math';
+
+/* The scene fills the card behind the text. Said again here with more weight: custom.scss's New Year rule for the
+   card's children (position: relative; z-index: 1) is stronger than the shared rule in season.scss. Never faded either:
+   no picture of this family lies under the words, at any width. */
+html .kd-welcome__intro > .kd-season__scene.kd-season__scene.kd-season__scene:has(.kd-s-st-layer) { position: absolute; z-index: 0; container-type: size; opacity: 1; }
+
+/* Sheets of one picture, all in the card's lower right corner, one over the other. They measure the card, not the
+   window (the panel's menu may be open): as tall as the card, but never so wide that the picture's focus, its right
+   430 of 760 units, comes under the words and buttons in the first 540px. */
+.kd-s-st-layer { position: absolute; right: 0; bottom: 0; width: min(100cqh * 760 / 270, (100cqw - 540px) * 1.77); height: auto; aspect-ratio: 760 / 270; overflow: visible; }
+/* Skies, seas and hills lie in a frame as large as the card that ends softly before the buttons */
+.kd-s-st-soft { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent 490px, #000 640px); mask-image: linear-gradient(90deg, transparent 490px, #000 640px); }
+/* A narrow card (a phone, or the panel's menu open) has no free side, and nothing may be printed over the flag: there the
+   card grows by a strip under its buttons, and the picture stands in it at full strength; its sky fades out just
+   below the buttons. The card measures itself without its side padding (64px), the scene with it: 780 and 844 are one width. */
+.kd-welcome__intro:has(.kd-s-st-layer) { container-type: inline-size; }
+@container (max-width: 780px) {
+  .kd-welcome__intro:has(.kd-s-st-layer) .kd-welcome__actions { margin-bottom: clamp(136px, 42cqw + 8px, 230px); }
+}
+@container (max-width: 844px) {
+  .kd-season__scene :is(.kd-s-st-layer, .kd-s-st-soft) { --h: clamp(150px, 42cqw, 248px); }
+  .kd-season__scene .kd-s-st-layer { width: calc(var(--h) * 760 / 270); }
+  .kd-season__scene .kd-s-st-soft {
+    -webkit-mask-image: linear-gradient(0deg, #000 calc(var(--h) - 30px), transparent calc(var(--h) + 8px));
+    mask-image: linear-gradient(0deg, #000 calc(var(--h) - 30px), transparent calc(var(--h) + 8px));
+  }
+}
+.kd-s-st-layer--live { will-change: transform; } /* its own sheet: moving parts repaint only themselves */
+
+/* The flag's cloth: a strip follows the wave with its left edge (--l: height of the wave there) and is sheared so
+   that its right edge follows it too (--r). 16 steps, the same as WAVE in state-kit.tsx: neighbours stay joined.
+   --f limits the cloth to about 30 drawings a second: it looks the same and costs an idle dashboard far less. */
+.kd-s-st-strip { transform: translateY(var(--y)) skewY(var(--k)); animation: kd-s-st-wave var(--t) steps(var(--f)) infinite; }
+@keyframes kd-s-st-wave {
+  @for $j from 0 through 16 {
+    $a: math.sin(math.div(360deg * $j, 16));
+    $b: math.sin(math.div(360deg * ($j - 1), 16));
+    #{math.percentage(math.div($j, 16))} {
+      transform: translateY(calc(var(--l) * #{$a} * 1px)) skewY(calc((var(--r) * #{$b} - var(--l) * #{$a}) * #{math.div(57.2958deg, 12.5)}));
+    }
+  }
+}
+.kd-s-st-folds { animation: kd-s-st-folds var(--t) steps(var(--f)) infinite; }
+@keyframes kd-s-st-folds { to { transform: translateX(200px); } }
+
+/* Light on water, in three groups */
+.kd-s-st-glint { animation: kd-s-st-glint 4.5s calc(var(--i) * -1.5s) ease-in-out infinite; }
+@keyframes kd-s-st-glint { 50% { opacity: 0.35; } }
+
+/* Independence Day */
+html[data-kd-season='musteqillik'] {
+  --s-accent: #ffb27a; --s-accent-2: #c87a9a;
+  --s-bg: linear-gradient(100deg, #0a1c40 0%, #122c5e 40%, #24407f 62%, #4a56a0 100%);
+}
+
+/* National Flag Day */
+html[data-kd-season='bayraq'] {
+  --s-accent: #46c6ea; --s-accent-2: #6fbf4b;
+  --s-bg: linear-gradient(100deg, #061530 0%, #0a2147 45%, #123065 100%);
+}
+
+/* Restoration of Independence: the flag goes up once, leaves fall */
+html[data-kd-season='berpa'] {
+  --s-accent: #ffb54d; --s-accent-2: #d9704c;
+  --s-bg: linear-gradient(100deg, #1e1230 0%, #33183f 42%, #5a2a50 68%, #7a3a58 100%);
+}
+.kd-s-st-raise { animation: kd-s-st-raise 3.4s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+@keyframes kd-s-st-raise { from { transform: translateY(120px); } }
+.kd-s-st-leaf { animation: kd-s-st-leaf 11s calc(var(--i) * -3.7s) linear infinite; }
+@keyframes kd-s-st-leaf {
+  0% { transform: translate(0, -50px); opacity: 0; }
+  12% { opacity: 1; }
+  40% { transform: translate(-34px, 50px); }
+  70% { transform: translate(-16px, 120px); opacity: 1; }
+  100% { transform: translate(-60px, 190px); opacity: 0; }
+}
+
+/* National Salvation Day: beams brighten and dim, the swell and the boat move a little */
+html[data-kd-season='qurtulus'] {
+  --s-accent: #ffe2a0; --s-accent-2: #4f9a96;
+  --s-bg: linear-gradient(100deg, #081d2f 0%, #0d2c42 42%, #174a5e 72%, #235f70 100%);
+}
+.kd-s-st-ray { opacity: 0.8; animation: kd-s-st-ray 9s calc(var(--i) * -2.6s) ease-in-out infinite; }
+@keyframes kd-s-st-ray { 50% { opacity: 0.3; } }
+.kd-s-st-sway { animation: kd-s-st-sway 9s ease-in-out infinite alternate; }
+@keyframes kd-s-st-sway { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+.kd-s-st-boat { animation: kd-s-st-boat 14s ease-in-out infinite alternate; }
+@keyframes kd-s-st-boat { from { transform: translate(-16px, 0.6px); } 50% { transform: translate(4px, -0.8px); } to { transform: translate(24px, 0.6px); } }
+
+/* A salute, slow and soft: a burst opens, hangs and fades, then a pause */
+.kd-s-st-burst { animation: kd-s-st-burst 9s calc(var(--i) * 1.7s - 2s) cubic-bezier(0.16, 0.9, 0.3, 1) infinite; }
+@keyframes kd-s-st-burst {
+  0% { transform: scale(0.08); opacity: 0; }
+  6% { opacity: 1; }
+  26% { transform: scale(1); opacity: 1; }
+  62% { transform: translateY(5px) scale(1.04); opacity: 0.85; }
+  88%, 100% { transform: translateY(12px) scale(1.06); opacity: 0; }
+}
+
+/* Day of Victory over Fascism: doves ride the air */
+html[data-kd-season='may9'] {
+  --s-accent: #ffc9a0; --s-accent-2: #d81e37;
+  --s-bg: linear-gradient(100deg, #101336 0%, #1d1c4c 42%, #35306c 70%, #46397f 100%);
+}
+.kd-s-st-glide { animation: kd-s-st-glide 11s ease-in-out infinite alternate; }
+.kd-s-st-glide--near { animation-duration: 7s; }
+@keyframes kd-s-st-glide { from { transform: translate(7px, 4px) rotate(0.6deg); } to { transform: translate(-7px, -5px) rotate(-0.6deg); } }
+
+/* Victory Day */
+html[data-kd-season='zefer'] {
+  --s-accent: #f3a6de; --s-accent-2: #ffc35c;
+  --s-bg: linear-gradient(100deg, #0c0e34 0%, #17164c 42%, #2c2368 72%, #3a2a7c 100%);
+}
+.kd-s-st-sway-flower { transform-origin: 90.8% 106%; animation: kd-s-st-sway-flower 6.5s ease-in-out infinite alternate; }
+@keyframes kd-s-st-sway-flower { from { transform: rotate(-1deg); } to { transform: rotate(1.4deg); } }
+
+/* Armed Forces Day: the flight climbs a little further and back */
+html[data-kd-season='ordu'] {
+  --s-accent: #9fdcf5; --s-accent-2: #6fbf4b;
+  --s-bg: linear-gradient(100deg, #08203f 0%, #0c3261 42%, #134578 72%, #1c5a96 100%);
+}
+.kd-s-st-flight { animation: kd-s-st-flight 10s ease-in-out infinite alternate; }
+@keyframes kd-s-st-flight { from { transform: translate(-10px, 6px); } to { transform: translate(10px, -6px); } }
+
+/* Specks of light that rise and go out */
+.kd-s-st-mote { opacity: 0.8; animation: kd-s-st-mote 9s calc(var(--i) * -2.3s) linear infinite; }
+@keyframes kd-s-st-mote {
+  0% { transform: translate(0, 24px); opacity: 0; }
+  25% { opacity: 1; }
+  60% { transform: translate(7px, -28px); opacity: 0.9; }
+  100% { transform: translate(-3px, -64px); opacity: 0; }
+}
+
+/* Constitution Day: the beam tips a little each way, the pans hang straight */
+html[data-kd-season='konstitusiya'] {
+  --s-accent: #f0c76c; --s-accent-2: #2f8fd0;
+  --s-bg: linear-gradient(100deg, #1d0a08 0%, #33120d 42%, #4f1f15 72%, #6d2f1c 100%);
+}
+.kd-s-st-beam { transform-origin: 545px 50px; animation: kd-s-st-beam 8s ease-in-out infinite alternate; }
+.kd-s-st-pan { animation: kd-s-st-pan 8s ease-in-out infinite alternate; }
+@keyframes kd-s-st-beam { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes kd-s-st-pan { from { transform: rotate(3deg); } to { transform: rotate(-3deg); } }
+
+/* National Revival Day: curtains of light drift past each other */
+html[data-kd-season='dircelis'] {
+  --s-accent: #ffcf8a; --s-accent-2: #46c6ea;
+  --s-bg: linear-gradient(100deg, #060b22 0%, #0a1233 42%, #131c4c 72%, #1c2660 100%);
+}
+.kd-s-st-aurora { animation: kd-s-st-aurora 13s ease-in-out infinite alternate; }
+.kd-s-st-aurora--2 { animation-duration: 10s; animation-direction: alternate-reverse; }
+.kd-s-st-aurora--3 { animation-duration: 15s; }
+@keyframes kd-s-st-aurora { from { transform: translateX(-9px); opacity: 0.8; } 50% { opacity: 1; } to { transform: translateX(9px); opacity: 0.85; } }
+
+/* ----- The light layer behind the page (Drift in state-kit.tsx): small shapes, few and slow ----- */
+/* Payload paints <html> too, so without its own stacking context the body's background would cover the layer (z-index -1) */
+body:has(.kd-s-st-drift) { isolation: isolate; }
+.kd-s-st-drift {
+  position: absolute; left: var(--x); top: -28px; width: var(--s); height: var(--s); background: var(--c); opacity: 0;
+  animation: kd-s-st-fall var(--d) calc(var(--i) * -2.3s) linear infinite;
+}
+@keyframes kd-s-st-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 0.75; }
+  35% { transform: translate3d(34px, 38vh, 0) rotate(130deg); }
+  70% { transform: translate3d(-18px, 76vh, 0) rotate(250deg); opacity: 0.7; }
+  100% { transform: translate3d(14px, 110vh, 0) rotate(380deg); opacity: 0; }
+}
+.kd-s-st-drift--spark { top: auto; bottom: -14px; border-radius: 50%; box-shadow: 0 0 10px 2px var(--c); scale: 0.7; animation-name: kd-s-st-rise; }
+@keyframes kd-s-st-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.7; }
+  50% { transform: translate3d(22px, -52vh, 0); opacity: 0.5; }
+  100% { transform: translate3d(-10px, -106vh, 0); opacity: 0; }
+}
+.kd-s-st-drift--feather { width: calc(var(--s) * 2.4); height: calc(var(--s) * 0.8); border-radius: 100% 12% 100% 12%; }
+.kd-s-st-drift--petal { border-radius: 90% 10% 70% 30%; width: calc(var(--s) * 1.5); }
+.kd-s-st-drift--paper { width: calc(var(--s) * 0.7); height: calc(var(--s) * 1.5); border-radius: 2px; }
+.kd-s-st-drift--leaf {
+  width: calc(var(--s) * 2.2); height: calc(var(--s) * 2.2);
+  clip-path: polygon(50% 100%, 47% 84%, 18% 92%, 22% 78%, 0 66%, 14% 58%, 8% 34%, 27% 42%, 32% 20%, 41% 32%, 50% 0, 59% 32%, 68% 20%, 73% 42%, 92% 34%, 86% 58%, 100% 66%, 78% 78%, 82% 92%, 53% 84%);
+}
+/* Three colours for each day's layer */
+html[data-kd-season='may9'] { --s-drift-1: #b0b4de; --s-drift-2: #c6bae4; --s-drift-3: #a9bce0; }
+html[data-kd-season='musteqillik'] { --s-drift-1: #ffc27a; --s-drift-2: #ffab86; --s-drift-3: #ffd89a; }
+html[data-kd-season='qurtulus'] { --s-drift-1: #f5d68a; --s-drift-2: #9fd6cc; --s-drift-3: #ffe2a0; }
+html[data-kd-season='berpa'] { --s-drift-1: #e98a3c; --s-drift-2: #f6b545; --s-drift-3: #d0573a; }
+html[data-kd-season='zefer'] { --s-drift-1: #f2a5da; --s-drift-2: #d98fd6; --s-drift-3: #ffcf7a; }
+html[data-kd-season='bayraq'] { --s-drift-1: #00b5e2; --s-drift-2: #ef3340; --s-drift-3: #509e2f; }
+html[data-kd-season='konstitusiya'] { --s-drift-1: #f0c76c; --s-drift-2: #e8b04a; --s-drift-3: #ffdf9a; }
+html[data-kd-season='dircelis'] { --s-drift-1: #ffcf8a; --s-drift-2: #ffdca6; --s-drift-3: #ffc070; }
+
+/* Nothing hangs still in mid-air: without motion the layer behind the page is left out */
+@media (prefers-reduced-motion: reduce) { .kd-s-st-drift { display: none; } }
