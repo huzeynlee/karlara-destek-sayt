@@ -10,6 +10,7 @@ import * as migration_20261221_100949_team_start_here from './20261221_100949_te
 import * as migration_20261221_111835_news_sort_date from './20261221_111835_news_sort_date';
 import * as migration_20261221_115050_user_avatars from './20261221_115050_user_avatars';
 import * as migration_20261221_120710_drafts_history from './20261221_120710_drafts_history';
+import * as migration_20270101_120000_news_first_versions from './20270101_120000_news_first_versions';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261221_120710_drafts_history.up,
     down: migration_20261221_120710_drafts_history.down,
     name: '20261221_120710_drafts_history'
+  },
+  {
+    up: migration_20270101_120000_news_first_versions.up,
+    down: migration_20270101_120000_news_first_versions.down,
+    name: '20270101_120000_news_first_versions',
   },
 ];
