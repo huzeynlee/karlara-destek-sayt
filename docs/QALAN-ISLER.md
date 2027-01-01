@@ -97,7 +97,7 @@ Evdə (orijinal `huzeynlee` hesabı ilə) Claude-dan kömək istəyəndə bu fay
 - **Saytda:** "Missiyamız" yazısı böyüdü, kart üzərinə gələndə ox görünür, "Chevir-ə keçin" düyməsi Jestdili düyməsinin şüşə dizaynındadır, klaviatura fokusu şüşə düymə və kartlarda da görünür.
 - **Tarix sahələri** rəqəmlə yazılır (`14.01.2027 12:30`, `5.3.2027`): ay adı ilə yazılan tarix səhvən 1 yanvar kimi yadda qalırdı (`typedDate`, `src/payload/fields.ts`).
 - Miqrasiya `20270101_141130_panel_yenilikleri` (nüsxə bazada irəli, geri və yenidən irəli sınanıb).
-  - **Sonrakı miqrasiya lazımdır:** layihələrdə əl ilə yazılmış tərəfdaş adları hələ bazada qalır, çünki deploy zamanı köhnə versiya onları oxuyur. Bu versiya canlıya çıxandan sonra siyahıdakı tərəfdaşla üst-üstə düşən `projects_partners` sətirləri silinməlidir; o vaxta qədər tərəfdaşın adı dəyişsə, layihə səhifəsində iki dəfə görünər.
+  - Sonrakı miqrasiya hazırdır: `20270101_210000_typed_partner_names`. Layihələrdə əl ilə yazılmış adı silir, amma yalnız həmin layihəyə bağlı tərəfdaşın adıdırsa; başqa adlar qalır. Yalnız `4717a50` canlıda olandan sonra yayımlanmalıdır. Ona qədər tərəfdaşın adı dəyişsə, layihə səhifəsində iki dəfə görünər.
   - **Canlıda bir dəfə əl ilə:** `/sosial-media` → "İllik planı əlavə et (2027)"; bp və AzeriCard-ı "Şirkətlər" qrupuna keçirmək; loqoları yükləmək.
 
 ## Seçim gələndə nə edilməli

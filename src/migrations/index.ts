@@ -12,6 +12,7 @@ import * as migration_20261221_115050_user_avatars from './20261221_115050_user_
 import * as migration_20261221_120710_drafts_history from './20261221_120710_drafts_history';
 import * as migration_20270101_120000_news_first_versions from './20270101_120000_news_first_versions';
 import * as migration_20270101_141130_panel_yenilikleri from './20270101_141130_panel_yenilikleri';
+import * as migration_20270101_210000_typed_partner_names from './20270101_210000_typed_partner_names';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20270101_141130_panel_yenilikleri.up,
     down: migration_20270101_141130_panel_yenilikleri.down,
-    name: '20270101_141130_panel_yenilikleri'
+    name: '20270101_141130_panel_yenilikleri',
+  },
+  {
+    up: migration_20270101_210000_typed_partner_names.up,
+    down: migration_20270101_210000_typed_partner_names.down,
+    name: '20270101_210000_typed_partner_names'
   },
 ];
