@@ -88,12 +88,14 @@ export function Hero({ legalName, message, photos }: { legalName: string; messag
                   fetchPriority="high"
                   sizes="(min-width: 1440px) 520px, 36vw"
                   className="object-cover"
-                  style={{ objectPosition: '58% 50%' }}
+                  // The crop point picked in the admin panel (Şəkillər → Kəsim nöqtəsi); the built-in photo keeps its own
+                  style={{ objectPosition: applause.src.startsWith('/media/') ? '58% 50%' : (applause.focus ?? '50% 50%') }}
                 />
               </motion.div>
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-950/75 to-transparent" />
               {/* Top corner: at the bottom the small photo would cover the caption */}
-              <p className="kd-caption absolute right-5 top-4 text-[0.8125rem] text-white/90">{t.common.photo}: {applause.context}</p>
+              {/* No label at all when the photo has no "where and when" text, instead of an empty "Foto:" */}
+              {applause.context && <p className="kd-caption absolute right-5 top-4 text-[0.8125rem] text-white/90">{t.common.photo}: {applause.context}</p>}
             </motion.div>
           </div>
 

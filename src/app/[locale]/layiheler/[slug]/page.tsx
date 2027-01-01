@@ -49,7 +49,7 @@ export default async function ProjectPage({ params }: Params) {
           <Breadcrumbs items={[{ href: '/layiheler', label: t.projects.title, k: 'projects.title' }, { label: p.title }]} />
           <div className="mt-10 flex flex-wrap gap-3 text-body-sm text-ink-mute">
             <span className="rounded-pill bg-ice px-3 py-1 font-medium text-ocean">{p.period}</span>
-            <span className="rounded-pill border border-line px-3 py-1">{t.projects.ourRole}: {p.role}</span>
+            {p.role && <span className="rounded-pill border border-line px-3 py-1">{t.projects.ourRole}: {p.role}</span>}
           </div>
           <RevealText as="h1" text={p.title} immediate className="mt-6 text-mega tracking-display" />
           <p className="mt-6 max-w-[40ch] font-display font-semibold text-h3 text-ocean">{p.subtitle}</p>

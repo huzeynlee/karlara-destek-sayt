@@ -60,7 +60,7 @@ export default async function ProjectsPage({ params }: LocaleParams) {
               <div className="absolute inset-0"><Parallax className="h-full" amount={30}>
                 <Image src={NM.jd2024Award.src} alt={NM.jd2024Award.alt} fill sizes="(min-width: 1080px) 50vw, 100vw" className="object-cover" style={{ objectPosition: NM.jd2024Award.focus }} />
               </Parallax></div>
-              <p className="absolute bottom-4 left-4 rounded-pill bg-ink/70 px-3 py-1 text-body-sm text-white">{t.common.photo}: {NM.jd2024Award.context}</p>
+              {NM.jd2024Award.context && <p className="absolute bottom-4 left-4 rounded-pill bg-ink/70 px-3 py-1 text-body-sm text-white">{t.common.photo}: {NM.jd2024Award.context}</p>}
             </div>
           </article>
         </div>
@@ -85,7 +85,7 @@ export default async function ProjectsPage({ params }: LocaleParams) {
                     </span>
                     <span className="mt-4 block font-display font-semibold text-h2 tracking-display"><span className="draw-line pb-1">{p.title}</span></span>
                     <span className="mt-4 block text-body text-ink-soft">{p.summary}</span>
-                    <span className="mt-4 block text-body-sm text-ink-mute">{t.projects.ourRole}: {p.role}</span>
+                    {p.role && <span className="mt-4 block text-body-sm text-ink-mute">{t.projects.ourRole}: {p.role}</span>}
                     <span className="mt-6 inline-flex items-center gap-2 text-body-sm font-semibold text-ocean">{t.common.readMore} <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" /></span>
                   </span>
                 </Link>

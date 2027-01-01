@@ -117,10 +117,11 @@ export default async function ActivityPage({ params }: Params) {
               </div>
               <div className="mt-8 border-t border-line pt-6 lg:mt-10">
                 <h2 className="text-body-sm font-semibold text-ink-mute">{t.activities.audience}</h2>
-                {/* Phones: one swipeable row, so four long chips do not push the page down */}
-                <ul className="kd-chip-row mt-3 flex gap-2 sm:flex-wrap">
+                {/* Phones: one swipeable row, so four long chips do not push the page down. A chip is never wider
+                    than the screen (long text takes two lines), and the next one always shows at the edge. */}
+                <ul className="kd-chip-row mt-3 flex items-center gap-2 sm:flex-wrap">
                   {a.audience.map((x) => (
-                    <li key={x} className="kd-chip shrink-0 whitespace-nowrap rounded-pill bg-ice px-4 py-2 text-body-sm font-medium text-navy sm:whitespace-normal">
+                    <li key={x} className="kd-chip max-w-[74vw] shrink-0 rounded-3xl bg-ice px-4 py-2 text-body-sm font-medium text-navy sm:max-w-none sm:rounded-pill">
                       {x}
                     </li>
                   ))}

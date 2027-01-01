@@ -39,7 +39,7 @@ export function PartnersStrip({ partners }: { partners: PartnerOrg[] }) {
           ))}
           {rest > 0 && (
             <li>
-              <Link href="/terefdaslar" className="link inline-flex min-h-[40px] items-center px-2 text-body-sm font-semibold"><Stable text={plural(getLocale(), rest, t.partners.homeRest)} variants={switcherLocales.map((l) => plural(l.code, rest, getDictionary(l.code).partners.homeRest))} /> <ArrowRight size={16} aria-hidden className="ml-1.5" /></Link>
+              <Link href="/terefdaslar" className="link inline-flex min-h-[40px] items-center text-body-sm font-semibold"><Stable align="start" text={plural(getLocale(), rest, t.partners.homeRest)} variants={switcherLocales.map((l) => plural(l.code, rest, getDictionary(l.code).partners.homeRest))} /> <ArrowRight size={16} aria-hidden className="ml-1.5" /></Link>
             </li>
           )}
         </ul>
