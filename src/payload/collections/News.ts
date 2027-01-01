@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { signedIn } from '../access.ts';
-import { dayField, editedByField, slugField, sourcesField, statusField, t, translationStatus, withTabs } from '../fields.ts';
+import { dayField, editedByField, slugField, sourcesField, statusField, t, translationStatus, typedDate, withTabs } from '../fields.ts';
 import { revalidateAfterChange, revalidateAfterDelete } from '../hooks/revalidate.ts';
 import { previewDraft } from '../preview.ts';
 
@@ -68,7 +68,7 @@ export const News: CollectionConfig = {
       label: t('Dərc vaxtı', 'Publish at', 'Время публикации'),
       admin: {
         position: 'sidebar',
-        date: { pickerAppearance: 'dayAndTime', timeFormat: 'HH:mm', timeIntervals: 15, displayFormat: 'd MMMM yyyy, HH:mm' },
+        date: { pickerAppearance: 'dayAndTime', timeFormat: 'HH:mm', timeIntervals: 15, ...typedDate(true) },
         description: t(
           'Boş: "Dərc et" basılan kimi saytda görünür. Gələcək vaxt seçib "Dərc et" bassanız, xəbər o vaxtdan (10 dəqiqəyə qədər gecikmə ilə) görünəcək.',
           'Empty: shows as soon as you press "Publish". Pick a future time and press "Publish": the item shows from then (within 10 minutes).',

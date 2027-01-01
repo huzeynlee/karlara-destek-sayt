@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload';
 import { signedIn } from '../access.ts';
-import { t } from '../fields.ts';
+import { t, typedDate } from '../fields.ts';
 import { socialEndpoints } from '../social/endpoints.ts';
 
 /**
@@ -72,7 +72,7 @@ export const SocialPosts: CollectionConfig = {
       required: true,
       index: true,
       label: t('Paylaşım vaxtı', 'Post on', 'Дата публикации'),
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime', timeFormat: 'HH:mm', timeIntervals: 30, displayFormat: 'd MMMM yyyy, HH:mm' } },
+      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime', timeFormat: 'HH:mm', timeIntervals: 30, ...typedDate(true) } },
     },
     {
       name: 'format',

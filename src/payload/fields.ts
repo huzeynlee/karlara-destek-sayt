@@ -1,4 +1,4 @@
-import type { Field } from 'payload';
+import type { DateField, Field } from 'payload';
 
 /** Text in three languages: { az, en, ru } labels for the admin panel */
 export const t = (az: string, en: string, ru: string) => ({ az, en, ru });
@@ -157,6 +157,19 @@ export const slugField = (path: string, from = 'title', at = path.includes('#') 
   },
 });
 
+type DateOverrides = NonNullable<NonNullable<NonNullable<DateField['admin']>['date']>['overrides']>;
+
+/**
+ * How a date shows in its field, and what may be typed there: day, month, year in figures (14.01.2027, 5.3.2027,
+ * 5/3/2027), with the time when the field has one. Strict on purpose: date-fns cannot read Azerbaijani month names
+ * back, and the picker's own guess turned "14 Yanvar" into 1 January and 5/3 into 3 May. Other text changes nothing.
+ */
+export const typedDate = (time = false) => {
+  const days = ['dd.MM.yyyy', 'd.M.yyyy', 'dd/MM/yyyy', 'd/M/yyyy'];
+  const dateFormat = time ? [...days.flatMap((d) => [`${d} HH:mm`, `${d} H:mm`]), ...days] : days;
+  return { displayFormat: dateFormat[0], overrides: { strictParsing: true, dateFormat } as DateOverrides };
+};
+
 /** A day picked from a calendar. Stored as a date; the site reads it as YYYY-MM-DD in Baku time (src/lib/cms.ts). */
 export const dayField = (name: string, label: Label, opts: { required?: boolean; sidebar?: boolean; description?: Label } = {}): Field => ({
   name,
@@ -166,7 +179,7 @@ export const dayField = (name: string, label: Label, opts: { required?: boolean;
   admin: {
     position: opts.sidebar ? 'sidebar' : undefined,
     description: opts.description,
-    date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' },
+    date: { pickerAppearance: 'dayOnly', ...typedDate() },
   },
 });
 
